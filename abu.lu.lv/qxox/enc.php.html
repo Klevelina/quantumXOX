@@ -1,424 +1,278 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>Classic Tic-Tac-Toe (XOX) – Xio vs Oni</title>
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<style>
-  body {
-    font-family: Arial, sans-serif;
-    background: #111;
-    color: #eee;
-    text-align: center;
-    margin: 0;
-    padding: 0;
-  }
-  button {
-    padding: 10px 22px;
-    font-size: 18px;
-    cursor: pointer;
-  }
-  #status {
-    margin: 12px 0 6px;
-    font-size: 28px;
-    font-weight: 900;
-  }
-  #moveLog {
-    margin-top: 8px;
-    font-size: 14px;
-    text-align: left;
-    max-height: 520px;
-    overflow: auto;
-    border: 1px solid #333;
-    padding: 8px;
-    background: #151515;
-    line-height: 1.45;
-  }
+  <head>
+    <meta charset="UTF-8" />
+    <title>Classic Tic-Tac-Toe (XOX) – Xio vs Oni</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="css/classic.css" />
+    <link rel="stylesheet" href="css/base.css" />
+  </head>
+  <body>
+    <table class="classicTable">
+      <tr>
+        <td class="tableAlignmentInner">&nbsp;</td>
 
-  /* Mini 3x3 board (bigger) */
-  .miniBoard{
-    display:grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap:12px;
-    width: 620px;
-    height: 620px;
-    margin: 0 auto;
-  }
-  @media (max-width: 1400px){
-    .miniBoard{ width: 560px; height: 560px; }
-  }
-  @media (max-width: 1200px){
-    .miniBoard{ width: 520px; height: 520px; }
-  }
-  @media (max-width: 700px){
-    .miniBoard{ width: 380px; height: 380px; }
-    button{ font-size: 16px; }
-    #status{ font-size: 22px; }
-  }
+        <td class="controlsLog">
+          <h2>Classic Tic-Tac-Toe (XOX)</h2>
+          <div class="players">
+            Players: <b style="color: purple">Xio</b> vs
+            <b style="color: orange">Oni</b>
+          </div>
 
-  .mbCell{
-    background:#1a1a1a;
-    border:2px solid #666;
-    border-radius:14px;
-    display:flex;
-    align-items:center;
-    justify-content:center;
-    cursor:pointer;
-    user-select:none;
-    position:relative;
-  }
-  .mbCell:hover{ border-color:#aaa; }
-  .mbCell.disabled{
-    opacity:0.88;
-    cursor:not-allowed;
-  }
-  .mbIdx{
-    position:absolute;
-    left:50%;
-    top:50%;
-    transform:translate(-50%,-50%);
-    font-size:30px;
-    font-weight:800;
-    opacity:0.22;
-    letter-spacing:0.5px;
-    pointer-events:none;
-  }
-  .mbCell.hasClassic .mbIdx{
-    top:auto;
-    bottom:8px;
-    transform:translateX(-50%);
-    font-size:12px;
-    opacity:0.45;
-  }
-  .mbBig{
-    position:absolute;
-    left:50%;
-    top:50%;
-    transform:translate(-50%,-50%);
-    font-size:92px;
-    font-weight:900;
-    line-height:1;
-  }
-  .mbWin{
-    background:#0f2b16;
-    border-color:#2ecc71;
-    box-shadow:0 0 0 4px rgba(46, 204, 113, 0.35);
-  }
+          <button id="startBtn">New Game</button>
 
-  #dataNote {
-    margin-top: 10px;
-    padding-top: 8px;
-    border-top: 1px solid #ddd;
+          <div id="status"></div>
 
-    font-size: 11px;
-    line-height: 1.4;
-    color: #666;
+          <div id="moveLog"></div>
 
-    font-style: italic;
-  }
-  #credits {
-    margin-top: 6px;
-    font-size: 11px;
-    color: #777;
-    text-align: center;
-    line-height: 1.4;
-  }
+          <div id="dataNote">
+            This page presents the classic Tic-Tac-Toe (XOX) game. It does not
+            send data to the server; the entire game runs in the browser.
+          </div>
+          <div id="credits">
+            © 2026 Abuzer Yakaryılmaz<br />
+            (University of Latvia; Latvian Quantum Initiative)<br />
+            AI-assisted development: ChatGPT (OpenAI).
+          </div>
 
-  #rightPanel {
-    margin-top: 10px;
-    display: flex;
-    justify-content: center;
-    flex-wrap: wrap;
-    align-items: flex-start;
-  }
-  .scoreArea{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    gap:10px;
-    width: 100%;
-  }
-  .scoreRow{
-    display:flex;
-    gap:10px;
-    justify-content:center;
-    flex-wrap: wrap;
-    width: 100%;
-  }
-  .scoreBox{
-    border:1px solid #333;
-    background:#151515;
-    padding: 10px 12px;
-    border-radius: 10px;
-    min-width: 160px;
-  }
-  .scoreBox .lbl{ font-size: 12px; color:#aaa; }
-  .scoreBox .val{ font-size: 24px; font-weight: 900; margin-top: 2px; }
-  .smallBtn{
-    padding: 8px 16px;
-    font-size: 16px;
-  }
-</style>
-</head>
-<body>
-
-<table style="width:100%; border-collapse:collapse;">
-<tr>
-  <td style="width:50px;">&nbsp;</td>
-
-  <!-- Left: controls/log -->
-  <td style="vertical-align:top; width:400px; text-align:middle;" >
-    <h2>Classic Tic-Tac-Toe (XOX)</h2>
-    <div style="color:#bbb; margin-top:-8px; margin-bottom:10px;">Players: <b style="color:purple;">Xio</b> vs <b style="color:orange;">Oni</b></div>
-
-    <button id="startBtn">New Game</button>
-
-    <div id="status"></div>
-	
-    <div id="moveLog"></div>
-
-    <div id="dataNote">
-      This page presents the classic Tic-Tac-Toe (XOX) game.
-      It does not send data to the server; the entire game runs in the browser.
-    </div>
-    <div id="credits">
-      © 2026 Abuzer Yakaryılmaz<br>
-      (University of Latvia; Latvian Quantum Initiative)<br>
-      AI-assisted development: ChatGPT (OpenAI).
-    </div>
-	
-		<div id="rightPanel" style="visibility:hidden;">
-        <div class="scoreArea">
-          <div class="scoreRow">
-            <div class="scoreBox">
-              <div class="lbl">Xio Won</div>
-              <div class="val" id="scoreX">0</div>
-            </div>
-            <div class="scoreBox">
-              <div class="lbl">Draw</div>
-              <div class="val" id="scoreD">0</div>
-            </div>
-            <div class="scoreBox">
-              <div class="lbl">Oni Won</div>
-              <div class="val" id="scoreO">0</div>
+          <div id="rightPanel" class="invisible">
+            <div class="scoreArea">
+              <div class="scoreRow">
+                <div class="scoreBox">
+                  <div class="lbl">Xio Won</div>
+                  <div class="val" id="scoreX">0</div>
+                </div>
+                <div class="scoreBox">
+                  <div class="lbl">Draw</div>
+                  <div class="val" id="scoreD">0</div>
+                </div>
+                <div class="scoreBox">
+                  <div class="lbl">Oni Won</div>
+                  <div class="val" id="scoreO">0</div>
+                </div>
+              </div>
+              <button id="resetScoreBtn" class="smallBtn">Reset Score</button>
             </div>
           </div>
-		  <button id="resetScoreBtn" class="smallBtn">Reset Score</button>
-        </div>
-      </div>
-  </td>
+        </td>
 
-  <td style="width:50px;">&nbsp;</td>
+        <td class="tableAlignmentInner">&nbsp;</td>
 
-  <!-- Right: board + score -->
-  <td style="vertical-align:top;text-align:center;width:600px;">
-    <br>
-    <div id="miniBoardWrap" align="center">
-      <div id="miniBoard" class="miniBoard"></div>
+        <td class="boardAlignment">
+          <br />
+          <div id="miniBoardWrap" align="center">
+            <div id="miniBoard" class="miniBoard"></div>
+          </div>
+        </td>
 
-    
-    
-	
-	</div>
-  </td>
+        <td class="tableAlignmentOuter">&nbsp;</td>
+      </tr>
+    </table>
 
-  <td style="width:100px;">&nbsp;</td>
-</tr>
-</table>
+    <script>
+      /* Classic Tic-Tac-Toe (XOX) — Xio (X) vs Oni (O) */
 
-<script>
-/* Classic Tic-Tac-Toe (XOX) — Xio (X) vs Oni (O) */
+      var X_NAME = "Xio";
+      var O_NAME = "Oni";
+      var X_COLOR = "purple";
+      var O_COLOR = "orange";
 
-var X_NAME = "Xio";
-var O_NAME = "Oni";
-var X_COLOR = "purple";
-var O_COLOR = "orange";
+      var MINI_ORDER = ["A1", "B1", "C1", "A2", "B2", "C2", "A3", "B3", "C3"];
 
-var MINI_ORDER = ["A1","B1","C1","A2","B2","C2","A3","B3","C3"];
+      var WIN_LINES = [
+        ["A1", "B1", "C1"],
+        ["A2", "B2", "C2"],
+        ["A3", "B3", "C3"],
+        ["A1", "A2", "A3"],
+        ["B1", "B2", "B3"],
+        ["C1", "C2", "C3"],
+        ["A1", "B2", "C3"],
+        ["A3", "B2", "C1"],
+      ];
 
-var WIN_LINES = [
-  ["A1","B1","C1"], ["A2","B2","C2"], ["A3","B3","C3"],
-  ["A1","A2","A3"], ["B1","B2","B3"], ["C1","C2","C3"],
-  ["A1","B2","C3"], ["A3","B2","C1"]
-];
+      var game = {
+        current: "X",
+        over: false,
+        board: {},
+        scoreX: 0,
+        scoreO: 0,
+        scoreD: 0,
+        moveNo: 0,
+      };
 
-var game = {
-  current: "X",
-  over: false,
-  board: {},
-  scoreX: 0,
-  scoreO: 0,
-  scoreD: 0,
-  moveNo: 0
-};
+      var miniBoardEl = document.getElementById("miniBoard");
+      var statusEl = document.getElementById("status");
+      var logEl = document.getElementById("moveLog");
+      var scoreXEl = document.getElementById("scoreX");
+      var scoreOEl = document.getElementById("scoreO");
+      var scoreDEl = document.getElementById("scoreD");
 
-var miniBoardEl = document.getElementById("miniBoard");
-var statusEl = document.getElementById("status");
-var logEl = document.getElementById("moveLog");
-var scoreXEl = document.getElementById("scoreX");
-var scoreOEl = document.getElementById("scoreO");
-var scoreDEl = document.getElementById("scoreD");
+      var miniCells = {};
 
-var miniCells = {};
+      function logLine(s) {
+        logEl.innerHTML += "<div>" + s + "</div>";
+        logEl.scrollTop = logEl.scrollHeight;
+      }
 
-function logLine(s){
-  logEl.innerHTML += "<div>" + s + "</div>";
-  logEl.scrollTop = logEl.scrollHeight;
-}
+      function currentName() {
+        return game.current === "X" ? X_NAME : O_NAME;
+      }
 
-function currentName(){
-  return (game.current === "X") ? X_NAME : O_NAME;
-}
+      function setStatus() {
+        if (game.over) {
+          statusEl.innerHTML = "GAME OVER";
+          return;
+        }
+        statusEl.innerHTML = "Turn: <b>" + currentName() + "</b>";
+      }
 
-function setStatus(){
-  if(game.over){
-    statusEl.innerHTML = "GAME OVER";
-    return;
-  }
-  statusEl.innerHTML = "Turn: <b>" + currentName() + "</b>";
-}
+      function resetBoardState() {
+        game.over = false;
+        game.current = "X";
+        game.moveNo = 0;
+        for (var i = 0; i < MINI_ORDER.length; i++) {
+          game.board[MINI_ORDER[i]] = null;
+        }
+      }
 
-function resetBoardState(){
-  game.over = false;
-  game.current = "X";
-  game.moveNo = 0;
-  for(var i=0;i<MINI_ORDER.length;i++){
-    game.board[MINI_ORDER[i]] = null;
-  }
-}
+      function clearWinHighlights() {
+        for (var id in miniCells) {
+          miniCells[id].classList.remove("mbWin");
+        }
+      }
 
-function clearWinHighlights(){
-  for(var id in miniCells){
-    miniCells[id].classList.remove("mbWin");
-  }
-}
+      function applyWinHighlights(line) {
+        clearWinHighlights();
+        if (!line) return;
+        for (var i = 0; i < line.length; i++) {
+          miniCells[line[i]].classList.add("mbWin");
+        }
+      }
 
-function applyWinHighlights(line){
-  clearWinHighlights();
-  if(!line) return;
-  for(var i=0;i<line.length;i++){
-    miniCells[line[i]].classList.add("mbWin");
-  }
-}
+      function checkWinner() {
+        for (var i = 0; i < WIN_LINES.length; i++) {
+          var a = WIN_LINES[i][0],
+            b = WIN_LINES[i][1],
+            c = WIN_LINES[i][2];
+          var va = game.board[a],
+            vb = game.board[b],
+            vc = game.board[c];
+          if (va && va === vb && va === vc) {
+            return { winner: va, line: WIN_LINES[i] };
+          }
+        }
+        for (var j = 0; j < MINI_ORDER.length; j++) {
+          if (game.board[MINI_ORDER[j]] === null) return null;
+        }
+        return { winner: "D", line: null };
+      }
 
-function checkWinner(){
-  for(var i=0;i<WIN_LINES.length;i++){
-    var a = WIN_LINES[i][0], b = WIN_LINES[i][1], c = WIN_LINES[i][2];
-    var va = game.board[a], vb = game.board[b], vc = game.board[c];
-    if(va && va === vb && va === vc){
-      return { winner: va, line: WIN_LINES[i] };
-    }
-  }
-  for(var j=0;j<MINI_ORDER.length;j++){
-    if(game.board[MINI_ORDER[j]] === null) return null;
-  }
-  return { winner: "D", line: null };
-}
+      function renderMiniCell(id) {
+        var cell = miniCells[id];
+        var sym = game.board[id];
 
-function renderMiniCell(id){
-  var cell = miniCells[id];
-  var sym = game.board[id];
+        cell.classList.remove("disabled");
+        cell.classList.remove("hasClassic");
+        cell.innerHTML = "";
 
-  cell.classList.remove("disabled");
-  cell.classList.remove("hasClassic");
-  cell.innerHTML = "";
+        var lbl = document.createElement("div");
+        lbl.className = "mbIdx";
+        lbl.textContent = id;
+        cell.appendChild(lbl);
 
-  var lbl = document.createElement("div");
-  lbl.className = "mbIdx";
-  lbl.textContent = id;
-  cell.appendChild(lbl);
+        if (sym) {
+          cell.classList.add("disabled");
+          cell.classList.add("hasClassic");
+          var big = document.createElement("div");
+          big.className = "mbBig";
+          big.style.color = sym === "X" ? X_COLOR : O_COLOR;
+          big.textContent = sym;
+          cell.appendChild(big);
+        }
+      }
 
-  if(sym){
-    cell.classList.add("disabled");
-    cell.classList.add("hasClassic");
-    var big = document.createElement("div");
-    big.className = "mbBig";
-    big.style.color = (sym === "X") ? X_COLOR : O_COLOR;
-    big.textContent = sym;
-    cell.appendChild(big);
-  }
-}
+      function renderAll() {
+        for (var i = 0; i < MINI_ORDER.length; i++) {
+          renderMiniCell(MINI_ORDER[i]);
+        }
+        setStatus();
+        scoreXEl.textContent = game.scoreX;
+        scoreOEl.textContent = game.scoreO;
+        scoreDEl.textContent = game.scoreD;
+      }
 
-function renderAll(){
-  for(var i=0;i<MINI_ORDER.length;i++){
-    renderMiniCell(MINI_ORDER[i]);
-  }
-  setStatus();
-  scoreXEl.textContent = game.scoreX;
-  scoreOEl.textContent = game.scoreO;
-  scoreDEl.textContent = game.scoreD;
-}
+      function onCellClick(id) {
+        if (game.over) return;
+        if (game.board[id] !== null) return;
 
-function onCellClick(id){
-  if(game.over) return;
-  if(game.board[id] !== null) return;
+        game.board[id] = game.current;
+        game.moveNo++;
 
-  game.board[id] = game.current;
-  game.moveNo++;
+        logLine(game.moveNo + ". " + currentName() + " → " + id);
 
-  logLine(game.moveNo + ". " + currentName() + " → " + id);
+        var res = checkWinner();
+        if (res) {
+          game.over = true;
 
-  var res = checkWinner();
-  if(res){
-    game.over = true;
+          if (res.winner === "X") {
+            game.scoreX++;
+            applyWinHighlights(res.line);
+            logLine("Winner: " + X_NAME);
+          } else if (res.winner === "O") {
+            game.scoreO++;
+            applyWinHighlights(res.line);
+            logLine("Winner: " + O_NAME);
+          } else {
+            game.scoreD++;
+            clearWinHighlights();
+            logLine("Draw");
+          }
 
-    if(res.winner === "X"){
-      game.scoreX++;
-      applyWinHighlights(res.line);
-      logLine("Winner: " + X_NAME);
-    } else if(res.winner === "O"){
-      game.scoreO++;
-      applyWinHighlights(res.line);
-      logLine("Winner: " + O_NAME);
-    } else {
-      game.scoreD++;
-      clearWinHighlights();
-      logLine("Draw");
-    }
+          renderAll();
+          return;
+        }
 
-    renderAll();
-    return;
-  }
+        game.current = game.current === "X" ? "O" : "X";
+        renderAll();
+      }
 
-  game.current = (game.current === "X") ? "O" : "X";
-  renderAll();
-}
+      function createMiniBoard() {
+        miniBoardEl.innerHTML = "";
+        for (var i = 0; i < MINI_ORDER.length; i++) {
+          (function () {
+            var id = MINI_ORDER[i];
+            var d = document.createElement("div");
+            d.className = "mbCell";
+            d.onclick = function () {
+              onCellClick(id);
+            };
+            miniBoardEl.appendChild(d);
+            miniCells[id] = d;
+          })();
+        }
+      }
 
-function createMiniBoard(){
-  miniBoardEl.innerHTML = "";
-  for(var i=0;i<MINI_ORDER.length;i++){
-    (function(){
-      var id = MINI_ORDER[i];
-      var d = document.createElement("div");
-      d.className = "mbCell";
-      d.onclick = function(){ onCellClick(id); };
-      miniBoardEl.appendChild(d);
-      miniCells[id] = d;
-    })();
-  }
-}
+      function newGame() {
+        clearWinHighlights();
+        resetBoardState();
+        logEl.innerHTML = "";
+        logLine("New game started");
+        renderAll();
+      }
 
-function newGame(){
-  clearWinHighlights();
-  resetBoardState();
-  logEl.innerHTML = "";
-  logLine("New game started");
-  renderAll();
-}
+      function resetScore() {
+        game.scoreX = 0;
+        game.scoreO = 0;
+        game.scoreD = 0;
+        logLine("Score reset");
+        renderAll();
+      }
 
-function resetScore(){
-  game.scoreX = 0;
-  game.scoreO = 0;
-  game.scoreD = 0;
-  logLine("Score reset");
-  renderAll();
-}
+      document.getElementById("startBtn").onclick = newGame;
+      document.getElementById("resetScoreBtn").onclick = resetScore;
 
-document.getElementById("startBtn").onclick = newGame;
-document.getElementById("resetScoreBtn").onclick = resetScore;
-
-createMiniBoard();
-newGame();
-</script>
-</body>
+      createMiniBoard();
+      newGame();
+    </script>
+  </body>
 </html>
