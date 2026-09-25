@@ -1,3 +1,7 @@
+import { applyTranslations } from "../i18n/i18n.js";
+
+applyTranslations();
+
 /* Classic Tic-Tac-Toe (XOX) — Xio (X) vs Oni (O) */
 
 var X_NAME = "Xio";

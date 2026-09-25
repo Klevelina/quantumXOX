@@ -1,3 +1,7 @@
+import { applyTranslations } from "../i18n/i18n.js";
+
+applyTranslations();
+
 // API key injected from WordPress
 var QXOX_API_KEY = "sdkfks34FSDFSDojk390jfmklsd@#Elkfs@#$@#RWEFFsdljiojfiosd";
 /* =======================
