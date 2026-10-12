@@ -1,0 +1,17 @@
+.nextRoundBtn {
+  margin-left: 8px;
+}
+
+.panelAlignment {
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid #333;
+  background: #151515;
+  display: none;
+  text-align: left;
+}
+
+.autoPlayerHolder {
+  margin-top: 8px;
+  text-align: left;
+}
