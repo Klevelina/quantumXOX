@@ -248,6 +248,20 @@ button:disabled {
   border-radius: 999px;
   background: var(--panel);
 }
+/* data-player is set by the page script: the pill follows whose turn it is */
+#status[data-player="X"] {
+  border-color: var(--x);
+  color: var(--x);
+  background: #1f1a22;
+}
+#status[data-player="O"] {
+  border-color: var(--o);
+  color: var(--o);
+  background: #221e16;
+}
+#status[data-player=""] {
+  border-color: var(--line-strong);
+}
 
 /* =======================
    Panels
@@ -294,6 +308,12 @@ button:disabled {
 svg {
   background: transparent;
   border: none;
+}
+/* fast clicks on the board otherwise select the edge labels as text */
+#board,
+#board text {
+  -webkit-user-select: none;
+  user-select: none;
 }
 #board {
   /* JS draws on a fixed 900×900 canvas (no viewBox), so scale it visually
