@@ -1157,27 +1157,7 @@ function isDiagonalThroughCenter(a, b) {
   return k === "A1-C3" || k === "A3-C1";
 }
 
-function quadPoint(p0, p1, p2, t) {
-  var u = 1 - t;
-  return [
-    u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
-    u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1],
-  ];
-}
 
-function curveTouchesNode(p0, pc, p2, excludeA, excludeB) {
-  var minDist = R + EDGE_CLEAR_PAD + EDGE_STROKE_WIDTH / 2;
-  for (var id in positions) {
-    if (id === excludeA || id === excludeB) continue;
-    var c = positions[id];
-    for (var i = 0; i <= SAMPLE_STEPS; i++) {
-      var tt = i / SAMPLE_STEPS;
-      var q = quadPoint(p0, pc, p2, tt);
-      if (dist(q, c) < minDist) return true;
-    }
-  }
-  return false;
-}
 
 /* =======================
    Edge drawing
@@ -1190,133 +1170,6 @@ var OUTWARD_RULES = {
   "A3-C3": [0, 1], // outside = down
 };
 
-function drawEdge(a, b, label) {
-  var key = canonKey(a, b);
-  if (!edgesBetween[key]) edgesBetween[key] = 0;
-  edgesBetween[key]++;
-  var idx = edgesBetween[key];
-
-  // canonical geometry orientation
-  var aCan = a < b ? a : b;
-  var bCan = a < b ? b : a;
-  var reversed = a !== aCan;
-
-  var pA = positions[aCan];
-  var pB = positions[bCan];
-
-  var v = sub(pB, pA);
-  var n = norm(perp(v));
-
-  var mode = "general";
-  if (OUTWARD_RULES[key]) mode = "outward";
-  else if (isNeighborOrDiag(aCan, bCan)) mode = "neighbor";
-  else if (isDiagonalThroughCenter(aCan, bCan)) mode = "diagCenter";
-
-  if (mode === "outward") {
-    var forced = OUTWARD_RULES[key];
-    if (dot(n, forced) < 0) n = mul(n, -1);
-  }
-
-  var baseCurve = 60;
-  var stepCurve = 22;
-  var side = 1;
-  var mag = baseCurve;
-
-  if (mode === "outward") {
-    var level = Math.ceil(idx / 2);
-    mag = baseCurve + (level - 1) * stepCurve;
-    side = idx % 2 === 1 ? 1 : -1;
-  } else if (mode === "neighbor" || mode === "diagCenter") {
-    var pairLevel = Math.ceil(idx / 2);
-    mag = baseCurve + (pairLevel - 1) * stepCurve;
-    side = idx % 2 === 1 ? 1 : -1;
-  } else {
-    side = idx % 2 === 1 ? 1 : -1;
-    mag = baseCurve + Math.floor((idx - 1) / 2) * stepCurve;
-  }
-
-  var m = mid(pA, pB);
-  var pc = add(m, mul(n, mag * side));
-
-  var uA = norm(sub(pc, pA));
-  var uB = norm(sub(pc, pB));
-  var sA = add(pA, mul(uA, R - 2));
-  var sB = add(pB, mul(uB, R - 2));
-
-  var tries = 0;
-  while (curveTouchesNode(sA, pc, sB, aCan, bCan) && tries < MAX_TRIES) {
-    mag += 12;
-    pc = add(m, mul(n, mag * side));
-    uA = norm(sub(pc, pA));
-    uB = norm(sub(pc, pB));
-    sA = add(pA, mul(uA, R - 2));
-    sB = add(pB, mul(uB, R - 2));
-    tries++;
-  }
-
-  var tA = norm(sub(pc, sA));
-  var tB = norm(sub(sB, pc));
-
-  // map back to actual order
-  var s1, s2, t1, t2;
-  if (!reversed) {
-    s1 = sA;
-    s2 = sB;
-    t1 = tA;
-    t2 = tB;
-  } else {
-    s1 = sB;
-    s2 = sA;
-    t1 = mul(tB, -1);
-    t2 = mul(tA, -1);
-  }
-
-  var d =
-    "M " +
-    s1[0] +
-    " " +
-    s1[1] +
-    " Q " +
-    pc[0] +
-    " " +
-    pc[1] +
-    " " +
-    s2[0] +
-    " " +
-    s2[1];
-
-  var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", d);
-  path.setAttribute("fill", "none");
-  path.setAttribute("stroke", players[currentPlayer].color);
-  path.setAttribute("stroke-width", EDGE_STROKE_WIDTH);
-  path.setAttribute("stroke-linecap", "round");
-  svg.insertBefore(path, svg.firstChild);
-
-  var midP = quadPoint(s1, pc, s2, 0.5);
-  var tt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-  tt.setAttribute("x", midP[0]);
-  tt.setAttribute("y", midP[1] - 6);
-  tt.setAttribute("fill", players[currentPlayer].color);
-  tt.setAttribute("class", "edgeLabel");
-  tt.setAttribute("text-anchor", "middle");
-  tt.textContent = label;
-  svg.appendChild(tt);
-
-  var edgeId = key + "#" + idx + "#" + currentPlayer;
-
-  edgeStore[edgeId] = {
-    pathEl: path,
-    labelEl: tt,
-    a: a,
-    b: b,
-    player: currentPlayer,
-    symbol: label.charAt(0),
-    label: label,
-  };
-
-  return { s1: s1, s2: s2, t1: t1, t2: t2, idx: idx, edgeId: edgeId };
-}
 
 /* =======================
    Graph update for loop detection
@@ -1469,29 +1322,7 @@ function detectAnyCycleGlobal() {
 /* =======================
    Highlight / Clear
 ======================= */
-function highlightLoopEdges(edgeIds) {
-  clearLoopHighlight();
-  loopEdgeIds = edgeIds.slice(0);
 
-  for (var i = 0; i < loopEdgeIds.length; i++) {
-    var id = loopEdgeIds[i];
-    var obj = edgeStore[id];
-    if (obj && obj.pathEl) {
-      obj.pathEl.classList.add("loopEdge");
-    }
-  }
-}
-
-function clearLoopHighlight() {
-  for (var i = 0; i < loopEdgeIds.length; i++) {
-    var id = loopEdgeIds[i];
-    var obj = edgeStore[id];
-    if (obj && obj.pathEl) {
-      obj.pathEl.classList.remove("loopEdge");
-    }
-  }
-  loopEdgeIds = [];
-}
 
 /* =======================
    Measurement (animated)
