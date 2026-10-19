@@ -293,6 +293,24 @@ button:hover {
   border-radius: 999px;
   background: var(--panel);
 }
+/* data-player is set by the page script: the pill follows whose turn it is */
+#status[data-player="X"] {
+  border-color: var(--x);
+  background: #1f1a22;
+}
+#status[data-player="X"] b {
+  color: var(--x);
+}
+#status[data-player="O"] {
+  border-color: var(--o);
+  background: #221e16;
+}
+#status[data-player="O"] b {
+  color: var(--o);
+}
+#status[data-player=""] {
+  border-color: var(--line-strong);
+}
 
 #moveLog {
   border: 2px solid var(--line);
