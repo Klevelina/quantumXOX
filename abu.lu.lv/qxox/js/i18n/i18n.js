@@ -1,7 +1,7 @@
 import { sourceStrings } from "./source.js";
 
 function getByPath(object, path) {
-  return path.split(",").reduce((value, key) => {
+  return path.split(".").reduce((value, key) => {
     return value?.[key];
   }, object);
 }
