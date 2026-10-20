@@ -1,6 +1,4 @@
-import { applyTranslations } from "../i18n/i18n.js";
-
-applyTranslations();
+import { applyTranslations, t } from "../i18n/i18n.js";
 
 /* Classic Tic-Tac-Toe (XOX) — Xio (X) vs Oni (O) */
 
@@ -41,8 +39,11 @@ var scoreDEl = document.getElementById("scoreD");
 
 var miniCells = {};
 
-function logLine(s) {
-  logEl.innerHTML += "<div>" + s + "</div>";
+function logLine(message) {
+  const line = document.createElement("div");
+  line.textContent = message;
+
+  logEl.appendChild(line);
   logEl.scrollTop = logEl.scrollHeight;
 }
 
@@ -52,10 +53,14 @@ function currentName() {
 
 function setStatus() {
   if (game.over) {
-    statusEl.innerHTML = "GAME OVER";
+    statusEl.textContent = t("classic.gameOver");
     return;
   }
-  statusEl.innerHTML = "Turn: <b>" + currentName() + "</b>";
+
+  statusEl.textContent = t("classic.turn", {
+    player: currentName()
+  });
+
 }
 
 function resetBoardState() {
@@ -140,7 +145,11 @@ function onCellClick(id) {
   game.board[id] = game.current;
   game.moveNo++;
 
-  logLine(game.moveNo + ". " + currentName() + " → " + id);
+  logLine(t("classic.move", {
+    number: game.moveNo,
+    player: currentName(),
+    cell: id
+  }));
 
   var res = checkWinner();
   if (res) {
@@ -149,15 +158,15 @@ function onCellClick(id) {
     if (res.winner === "X") {
       game.scoreX++;
       applyWinHighlights(res.line);
-      logLine("Winner: " + X_NAME);
+      logLine(t("classic.winner", { player: X_NAME }));
     } else if (res.winner === "O") {
       game.scoreO++;
       applyWinHighlights(res.line);
-      logLine("Winner: " + O_NAME);
+      logLine(t("classic.winner", { player: O_NAME }));
     } else {
       game.scoreD++;
       clearWinHighlights();
-      logLine("Draw");
+      logLine(t("classic.draw"));
     }
 
     renderAll();
@@ -188,7 +197,7 @@ function newGame() {
   clearWinHighlights();
   resetBoardState();
   logEl.innerHTML = "";
-  logLine("New game started");
+  logLine(t("classic.newGameStarted"));
   renderAll();
 }
 
@@ -196,12 +205,28 @@ function resetScore() {
   game.scoreX = 0;
   game.scoreO = 0;
   game.scoreD = 0;
-  logLine("Score reset");
+  logLine(t("classic.scoreReset"));
   renderAll();
 }
 
 document.getElementById("startBtn").onclick = newGame;
 document.getElementById("resetScoreBtn").onclick = resetScore;
 
+applyTranslations();
+
+document.getElementById("scoreXLabel").textContent = t("classic.scorePlayerWins", { player: X_NAME });
+
+document.getElementById("scoreOLabel").textContent = t("classic.scorePlayerWins", { player: O_NAME });
+
 createMiniBoard();
 newGame();
+
+document.addEventListener("qxox:languagechange", function () {
+  if (typeof setStatus === "function") {
+    setStatus();
+  }
+
+  if (typeof updateMoveLog === "function") {
+    updateMoveLog();
+  }
+});

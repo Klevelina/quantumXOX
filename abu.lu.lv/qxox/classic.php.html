@@ -1,0 +1,103 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title data-i18n="classic.title">Classic Tic-Tac-Toe</title>
+
+    <link rel="stylesheet" href="css/classic.css">
+    <link rel="stylesheet" href="css/base.css">
+</head>
+<body>
+
+    <div class="languageControl">
+        <label for="languageSelect" data-i18n="common.language">
+            Language
+        </label>
+        <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="lv">Latviešu</option>
+            <option value="tr">Türkçe</option>
+        </select>
+    </div>
+
+    <table class="classicTable">
+        <tr>
+            <td class="tableAlignmentInner">&nbsp;</td>
+
+            <td class="controlsLog">
+                <h2 data-i18n="classic.title">
+                    Classic Tic-Tac-Toe
+                </h2>
+
+                <div class="players" style="color:#bbb; margin-top:-8px; margin-bottom:10px">
+                    <span data-i18n="classic.playersLabel">Players:</span>
+                    <b style="color:purple">Xio</b>
+                    <span data-i18n="common.vs">vs</span>
+                    <b style="color:orange">Oni</b>
+                </div>
+
+                <button id="startBtn" data-i18n="common.newGame">
+                    New Game
+                </button>
+
+                <div id="status"></div>
+                <div id="moveLog"></div>
+
+                <div id="dataNote" data-i18n="classic.dataNote">
+                    This page presents the classic Tic-Tac-Toe (XOX) game.
+                    It does not send data to the server; the entire game runs
+                    in the browser.
+                </div>
+
+                <div id="credits" data-i18n="common.creditsAuthor">
+                    © 2026 Abuzer Yakaryılmaz
+                    (University of Latvia; Latvian Quantum Initiative)
+                    AI-assisted development: ChatGPT (OpenAI).
+                </div>
+
+                <div id="rightPanel" class="invisible">
+                    <div class="scoreArea">
+                        <div class="scoreRow">
+                            <div class="scoreBox">
+                                <div class="lbl" id="scoreXLabel">Xio Won</div>
+                                <div class="val" id="scoreX">0</div>
+                            </div>
+
+                            <div class="scoreBox">
+                                <div class="lbl" data-i18n="classic.scoreDraws">Draws</div>
+                                <div class="val" id="scoreD">0</div>
+                            </div>
+
+                            <div class="scoreBox">
+                                <div class="lbl" id="scoreOLabel">Oni Won</div>
+                                <div class="val" id="scoreO">0</div>
+                            </div>
+                        </div>
+
+                        <button id="resetScoreBtn"
+                                class="smallBtn"
+                                data-i18n="common.resetScore">
+                            Reset Score
+                        </button>
+                    </div>
+                </div>
+            </td>
+
+            <td class="tableAlignmentInner">&nbsp;</td>
+
+            <td class="boardAlignment">
+                <br>
+                <div id="miniBoardWrap" align="center">
+                    <div id="miniBoard" class="miniBoard"></div>
+                </div>
+            </td>
+
+            <td class="tableAlignmentOuter">&nbsp;</td>
+        </tr>
+    </table>
+
+    <script type="module" src="js/classic/main.js"></script>
+</body>
+</html>
