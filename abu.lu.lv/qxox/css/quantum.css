@@ -1,72 +1,370 @@
-body {
-  font-family: Arial, sans-serif;
-  background: #111;
-  color: #eee;
-  text-align: center;
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+:root {
+  --bg: #111;
+  --panel: #1b1b1b;
+  --panel-2: #222;
+  --line: #333;
+  --line-strong: #555;
+  --text: #eee;
+  --muted: #9a9a9a;
+  --x: #b25fd6;
+  --x-soft: rgba(178, 95, 214, 0.22);
+  --o: #f2a72e;
+  --o-soft: rgba(242, 167, 46, 0.2);
+  --accent: #ffd54a;
+  --win: #2ecc71;
+  --radius: 16px;
+  --font-display: "Inter", Arial, sans-serif;
+  --font-body: "Inter", Arial, sans-serif;
 }
-button {
-  padding: 10px 22px;
-  font-size: 18px;
-  cursor: pointer;
+
+body {
+  font-family: var(--font-body);
+  background: var(--bg);
+  color: var(--text);
+  text-align: center;
+  margin: 0;
+  padding: 24px 28px 40px;
+}
+
+/* =======================
+   Player colours
+   JS sets fill/stroke/color to "purple" / "orange";
+   remap those to the theme palette.
+======================= */
+[fill="purple"] {
+  fill: var(--x);
+}
+[fill="orange"] {
+  fill: var(--o);
+}
+[stroke="purple"] {
+  stroke: var(--x);
+}
+[stroke="orange"] {
+  stroke: var(--o);
+}
+[style*="color: purple"] {
+  color: var(--x) !important;
+}
+[style*="color: orange"] {
+  color: var(--o) !important;
+}
+
+/* =======================
+   Page layout
+   The table is flattened into a 3-column grid:
+   left = series / controls, centre = board, right = moves + mini board
+======================= */
+table,
+tbody {
+  display: block;
+  width: 100%;
+}
+tr {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr) 280px;
+  /* max-content: the scrolling move log would otherwise count as ~0 high */
+  grid-template-rows: auto max-content max-content max-content 1fr auto auto auto;
+  column-gap: 28px;
+  row-gap: 14px;
+  max-width: 1240px;
+  margin: 0 auto;
+  text-align: left;
+}
+td,
+#miniBoardWrap,
+#boardUnder {
+  display: contents;
+}
+td > br,
+#miniBoardWrap > br {
+  display: none;
+}
+/* spacer cells (1st, 3rd, 5th) — matched by position because some
+   language versions have no classes on the cells */
+tr > td:nth-child(odd) {
+  display: none;
+}
+
+/* header row */
+td > h2 {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 26px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 #status {
-  margin: 12px;
-  font-size: 20px;
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: center;
+  align-self: center;
+  max-width: 100%;
+  box-sizing: border-box;
+  text-wrap: balance;
 }
-#moveLog {
-  margin-top: 8px;
+#startBtn {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+}
+
+/* left column */
+#autoPlayHolder,
+#dbgAutoPlayBtn {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  align-self: start;
+}
+#dbgAutoPlayBtn {
   font-size: 14px;
-  text-align: left;
-  max-height: 520px;
-  overflow: auto;
-  border: 1px solid #333;
-  padding: 8px;
-  background: #151515;
+}
+#dataNote {
+  grid-column: 1;
+  grid-row: 6;
+  align-self: start;
+}
+#credits {
+  grid-column: 1;
+  grid-row: 7 / 9;
+  align-self: start;
+}
+
+/* centre column */
+#board {
+  grid-column: 2;
+  grid-row: 2 / 6;
+  justify-self: center;
+  align-self: start;
 }
 #measureBtn {
-  margin-top: 10px;
+  grid-column: 2;
+  grid-row: 6;
+  justify-self: center;
+  align-self: start;
+}
+#scorePanel,
+#boardFinal {
+  grid-column: 2;
+  grid-row: 7;
+  justify-self: center;
+  width: 100%;
+  max-width: 560px;
+}
+
+/* right column */
+#moveLog {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: start;
+}
+#miniBoard {
+  grid-column: 3;
+  grid-row: 3;
+  align-self: start;
+}
+
+/* =======================
+   Buttons
+======================= */
+button {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  padding: 10px 20px;
+  color: var(--text);
+  background: var(--panel);
+  border: 2px solid var(--line-strong);
+  border-radius: 999px;
+  cursor: pointer;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.1s ease;
+}
+button:hover:not(:disabled) {
+  border-color: #888;
+}
+button:active:not(:disabled) {
+  transform: translateY(1px);
+}
+button:disabled {
+  cursor: not-allowed;
+}
+
+#startBtn {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #111;
+}
+#startBtn:hover {
+  background: #ffe07a;
+  border-color: #ffe07a;
+}
+
+#measureBtn {
+  margin-top: 4px;
   display: none;
-  background: #ffd54a;
+  font-size: 20px;
+  font-weight: 700;
+  padding: 12px 30px;
+  border-radius: 12px;
+  background: var(--accent);
   border: none;
-  color: #000;
-  font-weight: bold;
+  color: #111;
+  box-shadow: 0 6px 20px rgba(255, 213, 74, 0.18);
+}
+#measureBtn:hover:not(:disabled) {
+  background: #ffe07a;
 }
 #measureBtn:disabled {
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* =======================
+   Status pill
+======================= */
+#status {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+}
+#status:not(:empty) {
+  padding: 8px 24px;
+  border: 3px solid var(--x);
+  border-radius: 999px;
+  background: var(--panel);
+}
+/* data-player is set by the page script: the pill follows whose turn it is */
+#status[data-player="X"] {
+  border-color: var(--x);
+  color: var(--x);
+  background: #1f1a22;
+}
+#status[data-player="O"] {
+  border-color: var(--o);
+  color: var(--o);
+  background: #221e16;
+}
+#status[data-player=""] {
+  border-color: var(--line-strong);
+}
+
+/* =======================
+   Panels
+======================= */
+#moveLog {
+  margin: 0;
+  font-size: 14px;
+  text-align: left;
+  max-height: 260px;
+  overflow: auto;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  background: var(--panel);
+  line-height: 1.7;
+}
+#moveLog b:first-child {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-family: var(--font-display);
+  font-size: 16px;
+}
+
+#dataNote {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: 11px;
+  line-height: 1.5;
+  color: #666;
+  font-style: italic;
+}
+#credits {
+  margin: 0;
+  font-size: 11px;
+  color: #6c6c6c;
+  text-align: left;
+  line-height: 1.5;
+}
+
+/* =======================
+   Main board (SVG)
+======================= */
 svg {
-  background: #1c1c1c;
-  border: 1px solid #444;
+  background: transparent;
+  border: none;
+}
+/* fast clicks on the board otherwise select the edge labels as text */
+#board,
+#board text {
+  -webkit-user-select: none;
+  user-select: none;
+}
+#board {
+  /* JS draws on a fixed 900×900 canvas (no viewBox), so scale it visually
+     and pull the margins in to match the scaled size */
+  --board-scale: 0.66;
+  transform: scale(var(--board-scale));
+  transform-origin: top center;
+  margin: 0 calc(900px * (1 - var(--board-scale)) / -2)
+    calc(900px * (var(--board-scale) - 1));
 }
 
 .node {
-  fill: #222;
-  stroke: #aaa;
+  fill: #1f1f1f;
+  stroke: #9a9a9a;
   stroke-width: 4;
   cursor: pointer;
+  transition:
+    stroke 0.15s ease,
+    fill 0.15s ease;
+}
+.node:hover {
+  stroke: #d0d0d0;
+  fill: #262626;
 }
 .node.selected {
-  stroke: yellow;
-  stroke-width: 5;
+  stroke: var(--accent);
+  stroke-width: 6;
+  fill: #2a2614;
 }
 
 .nodeMark {
-  font-size: 12px;
-  font-weight: bold;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 700;
   pointer-events: none;
 }
 
 .classicalMark {
-  font-size: 64px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: 96px;
+  font-weight: 700;
   pointer-events: none;
-  opacity: 0.95;
+  transform-box: fill-box;
+  transform-origin: center;
+  transform: translateY(10px);
 }
 
 .edgeLabel {
-  font-size: 13px;
-  font-weight: bold;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
   pointer-events: none;
 }
 
@@ -75,26 +373,48 @@ svg {
   filter: drop-shadow(0px 0px 7px rgba(255, 213, 74, 0.95));
 }
 
-/* Mini 3x3 board (no edges) */
+/* =======================
+   Mini 3×3 board
+======================= */
 .miniBoard {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: 10px;
-  width: 480px;
-  height: 480px;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  box-sizing: border-box;
+  padding: 16px;
+  border: 2px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--panel);
 }
 .mbCell {
-  background: #1a1a1a;
-  border: 2px solid #666;
-  border-radius: 12px;
+  background: var(--panel-2);
+  border: 2px solid #3a3a3a;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 56px;
+  font-size: 32px;
   font-weight: 900;
   cursor: pointer;
   user-select: none;
   position: relative; /* allow corner quantum marks */
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease;
+}
+.mbCell:hover {
+  border-color: #777;
+}
+.mbCell.hasClassic:has(.mbBig[style*="purple"]) {
+  background: var(--x-soft);
+  border-color: var(--x);
+}
+.mbCell.hasClassic:has(.mbBig[style*="orange"]) {
+  background: var(--o-soft);
+  border-color: var(--o);
 }
 
 .mbIdx {
@@ -102,125 +422,151 @@ svg {
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  font-size: 28px;
-  font-weight: 800;
-  opacity: 0.28;
+  font-family: var(--font-display);
+  font-size: 15px;
+  font-weight: 600;
+  opacity: 0.3;
   letter-spacing: 0.5px;
   pointer-events: none;
 }
 .mbCell.hasClassic .mbIdx {
-  top: auto;
-  bottom: 6px;
-  transform: translateX(-50%);
-  font-size: 12px;
-  opacity: 0.45;
+  display: none;
 }
 .mbBig {
   position: absolute;
   left: 50%;
   top: 50%;
   transform: translate(-50%, -50%);
-  font-size: 68px;
-  font-weight: 900;
+  font-family: var(--font-display);
+  font-size: 40px;
+  font-weight: 700;
   line-height: 1;
 }
 .mbWin {
-  background: #0f2b16;
-  border-color: #2ecc71;
-  box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.35);
-}
-
-.mbCell:hover {
-  border-color: #aaa;
+  background: #0f2b16 !important;
+  border-color: var(--win) !important;
+  box-shadow: 0 0 0 3px rgba(46, 204, 113, 0.35);
 }
 
 .mbQuantumX,
 .mbQuantumO {
   position: absolute;
-  top: 10px;
-  font-size: 14px;
-  font-weight: 800;
-  line-height: 1.15;
+  top: 5px;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.1;
   pointer-events: none;
-  opacity: 0.95;
   max-width: 45%;
   white-space: nowrap;
 }
 .mbQuantumX {
-  left: 10px;
+  left: 6px;
   text-align: left;
 }
 .mbQuantumO {
-  right: 10px;
+  right: 6px;
   text-align: right;
 }
 
 .mbCell.selected {
-  outline: 4px solid #ffd54a;
+  outline: 3px solid var(--accent);
   outline-offset: 2px;
 }
 .mbCell.disabled {
-  opacity: 0.85;
+  opacity: 0.9;
   cursor: not-allowed;
 }
 
-/* newer styles */
-
-.tableAlignmentOuter {
-  width: 20px;
-}
-.tableAlignmentInner {
-  width: 50px;
-}
-.controlsLog {
-  vertical-align: top;
-  width: 550px;
-}
+/* =======================
+   Legacy layout helpers (kept for the HTML classes)
+======================= */
 .autoplayBtnMargin {
-  margin-top: 6px;
-}
-.miniBoardAlignment {
-  vertical-align: top;
-  text-align: center;
-  width: 520px;
+  margin-top: 0;
 }
 .turnText {
-  margin-top: 12px;
   text-align: center;
 }
 .scoreMargin {
-  margin-top: 10px;
+  margin-top: 0;
 }
-.boardAlignment {
-  vertical-align: top;
-  text-align: center;
-  width: 950px;
-}
-
-#dataNote {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid #ddd;
-
-  font-size: 11px;
-  line-height: 1.4;
-  color: #666;
-
-  font-style: italic;
-}
-#credits {
-  margin-top: 6px;
-  font-size: 11px;
-  color: #777;
-  text-align: center;
-  line-height: 1.4;
-}
-
 #boardUnder #status {
-  font-size: 28px;
-  font-weight: 900;
-  margin: 6px 0 10px;
+  margin: 0;
 }
 #boardUnder #measureBtn {
-  margin-top: 6px;
+  margin-top: 4px;
+}
+
+/* =======================
+   Narrower screens: single column
+======================= */
+@media (max-width: 1100px) {
+  tr {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+    max-width: 600px;
+  }
+  td > h2 {
+    order: 1;
+  }
+  #startBtn,
+  #nextRoundBtn {
+    order: 2;
+  }
+  #status {
+    order: 3;
+  }
+  #board {
+    order: 4;
+    --board-scale: 0.6;
+  }
+  #measureBtn {
+    order: 5;
+    align-self: center;
+  }
+  #scorePanel,
+  #boardFinal {
+    order: 6;
+  }
+  #tournamentPanel,
+  #autoPlayHolder,
+  #dbgAutoPlayBtn {
+    order: 7;
+  }
+  #tournamentPanel,
+  #moveLog,
+  #miniBoard,
+  #dataNote,
+  #credits {
+    align-self: center;
+    width: 100%;
+    max-width: 360px;
+    box-sizing: border-box;
+  }
+  #moveLog,
+  #miniBoard {
+    order: 8;
+  }
+  #dataNote,
+  #credits {
+    order: 9;
+  }
+}
+@media (max-width: 640px) {
+  body {
+    padding: 16px;
+  }
+  #board {
+    --board-scale: 0.38;
+  }
+  td > h2 {
+    font-size: 22px;
+    white-space: normal;
+    text-align: center;
+  }
+  #status {
+    font-size: 18px;
+  }
 }

@@ -522,6 +522,8 @@ function updateStatus() {
   }
 
   document.getElementById("status").innerHTML = txt;
+  // lets the CSS colour the status by whose turn it is
+  document.getElementById("status").setAttribute("data-player", gameOver ? "" : currentPlayer);
 }
 
 
@@ -1251,27 +1253,7 @@ function isDiagonalThroughCenter(a, b) {
   return k === "A1-C3" || k === "A3-C1";
 }
 
-function quadPoint(p0, p1, p2, t) {
-  var u = 1 - t;
-  return [
-    u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
-    u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1],
-  ];
-}
 
-function curveTouchesNode(p0, pc, p2, excludeA, excludeB) {
-  var minDist = R + EDGE_CLEAR_PAD + EDGE_STROKE_WIDTH / 2;
-  for (var id in positions) {
-    if (id === excludeA || id === excludeB) continue;
-    var c = positions[id];
-    for (var i = 0; i <= SAMPLE_STEPS; i++) {
-      var tt = i / SAMPLE_STEPS;
-      var q = quadPoint(p0, pc, p2, tt);
-      if (dist(q, c) < minDist) return true;
-    }
-  }
-  return false;
-}
 
 /* =======================
  *   Edge drawing
@@ -1576,16 +1558,6 @@ function highlightLoopEdges(edgeIds) {
   }
 }
 
-function clearLoopHighlight() {
-  for (var i = 0; i < loopEdgeIds.length; i++) {
-    var id = loopEdgeIds[i];
-    var obj = edgeStore[id];
-    if (obj && obj.pathEl) {
-      obj.pathEl.classList.remove("loopEdge");
-    }
-  }
-  loopEdgeIds = [];
-}
 
 /* =======================
  *   Measurement (animated)

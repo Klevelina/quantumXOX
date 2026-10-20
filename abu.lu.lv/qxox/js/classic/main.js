@@ -52,6 +52,8 @@ function currentName() {
 }
 
 function setStatus() {
+  // lets the CSS colour the status by whose turn it is
+  statusEl.setAttribute("data-player", game.over ? "" : game.current);
   if (game.over) {
     statusEl.textContent = t("classic.gameOver");
     return;

@@ -497,6 +497,8 @@ function updateStatus(){
   }
 
   document.getElementById("status").innerHTML = txt;
+  // lets the CSS colour the status by whose turn it is
+  document.getElementById("status").setAttribute("data-player", gameOver ? "" : currentPlayer);
 }
 function updateMoveLog(){
   var html = "<b>Gājieni:</b><br>";
