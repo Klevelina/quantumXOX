@@ -1,47 +1,69 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tic-Tac-Toe Games</title>
-  <link rel="stylesheet" href="css/menu.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title data-i18n="menu.title">Quantum Tic-Tac-Toe</title>
+
+    <link rel="stylesheet" href="css/base.css">
+    <link rel="stylesheet" href="css/menu.css">
 </head>
 <body>
-  <div class="wrap">
 
-    <h1>Quantum Tic-Tac-Toe</h1>
-    <div class="subtitle">Choose language and game type</div>
+    <div class="languageControl">
+        <label for="languageSelect" data-i18n="common.language">
+            Language
+        </label>
 
-    <div class="grid">
+        <select id="languageSelect">
+            <option value="en">English</option>
+            <option value="lv">Latviešu</option>
+            <option value="tr">Türkçe</option>
+        </select>
+    </div>
 
-      <div class="card">
-        <h2>Türkçe</h2>
-        <div class="links">
-          <a href="trc.php.html">Klasik XOX</a>
-          <a href="tr.php.html">Kuantum XOX</a>
-          <a href="trt.php.html">Kuantum XOX Turnuvası</a>
+    <div class="wrap">
+
+        <h1 data-i18n="menu.title">
+            Quantum Tic-Tac-Toe
+        </h1>
+
+        <div class="grid">
+            <div class="card">
+
+                <h2 data-i18n="menu.chooseGame">
+                    Choose a game
+                </h2>
+
+                <div class="links">
+                    <a href="classic.php.html"
+                       data-i18n="menu.classic">
+                        Classic Tic-Tac-Toe
+                    </a>
+
+                    <a href="quantum.php.html"
+                       data-i18n="menu.quantum">
+                        Quantum Tic-Tac-Toe
+                    </a>
+
+                    <a href="tournament.php.html"
+                       data-i18n="menu.tournament">
+                        Quantum Tic-Tac-Toe Tournament
+                    </a>
+                </div>
+
+            </div>
         </div>
-      </div>
-
-      <div class="card">
-        <h2>English</h2>
-        <div class="links">
-          <a href="enc.php.html">Classical Tic-Tac-Toe</a>
-          <a href="en.php.html">Quantum Tic-Tac-Toe</a>
-          <a href="ent.php.html">Quantum Tic-Tac-Toe Tournament</a>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Latviešu</h2>
-        <div class="links">
-          <a href="lvc.php.html">Klasiskais XOX</a>
-          <a href="lv.php.html">Kvantu XOX</a>
-          <a href="lvt.php.html">Kvantu XOX Turnīrs</a>
-        </div>
-      </div>
 
     </div>
-  </div>
+
+    <script type="module">
+        import { applyTranslations } from "./js/i18n/i18n.js";
+
+        applyTranslations();
+    </script>
+
 </body>
 </html>

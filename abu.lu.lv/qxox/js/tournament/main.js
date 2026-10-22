@@ -1,12 +1,8 @@
-import { applyTranslations } from "../i18n/i18n.js";
+import { applyTranslations, t, tSource } from "../i18n/i18n.js";
 
-applyTranslations();
-
-// API key injected from WordPress
-var QXOX_API_KEY = "sdkfks34FSDFSDojk390jfmklsd@#Elkfs@#$@#RWEFFsdljiojfiosd";
 /* =======================
-   Helpers (ES5-safe)
-======================= */
+ *   Helpers (ES5-safe)
+ * ======================= */
 function hypot2(dx, dy) {
   return Math.sqrt(dx * dx + dy * dy);
 }
@@ -18,26 +14,27 @@ function sleepStep(fn, delay) {
 }
 
 /* =======================
-   Players
-======================= */
+ *   Players
+ * ======================= */
 var players = {
-  X: { name: "Name1 (X)", color: "purple", move: 0 },
-  O: { name: "Name2 (O)", color: "orange", move: 0 },
+  X: { name: "Xio", color: "purple", move: 0 },
+  O: { name: "Oni", color: "orange", move: 0 },
 };
 var currentPlayer = "X";
 
 /* =======================
-   State
-======================= */
+ *   State
+ * ======================= */
 var selectedNodes = [];
 
-savedThisGame = false;
-hasMeaningfulMoves = false;
-unfinishedCountedThisGame = false;
-autoPlayUsedThisGame = false;
-lastEndedBy = "human";
-hasMeaningfulMoves = false;
-unfinishedCountedThisGame = false;
+var gameSessionId = 0;
+
+var savedThisGame = false;
+var hasMeaningfulMoves = false;
+var unfinishedCountedThisGame = false;
+var autoPlayUsedThisGame = false;
+var lastEndedBy = "human";
+
 var edgesBetween = {}; // canonKey -> count
 var moveHistory = [];
 
@@ -56,13 +53,13 @@ var endingCheckRunning = false;
 var finalScoreHtml = "";
 
 /* =======================
-   Save finished games (best-effort)
-   - Never block gameplay
-   - If offline / blocked (firewall/CORS), ignore silently
-======================= */
-var QXOX_VERSION = "2026May20-EN"; // update when you publish a new version
+ *   Save finished games (best-effort)
+ *   - Never block gameplay
+ *   - If offline / blocked (firewall/CORS), ignore silently
+ * ======================= */
+var QXOX_VERSION = "2025Feb10-EN"; // update when you publish a new version
 // If your PHP file is in the same folder on the server, this can stay relative:
-var SAVE_FINISHED_URL = "qxox_save_finished.php"; // same-folder single-game save
+var SAVE_FINISHED_URL = "qxox_save_finished.php";
 
 var savedThisGame = false;
 hasMeaningfulMoves = false;
@@ -89,9 +86,13 @@ function deepCloneJSON(obj) {
 
 function toEnglishResultText(msg) {
   if (!msg) return "";
-  if (msg === "DRAW") return "DRAW";
-  if (msg.indexOf("WINNER:") === 0) return msg;
-  if (msg.indexOf("WINNERS:") === 0) return msg;
+  if (msg === "BERABERE") return "DRAW";
+  if (msg.indexOf("KAZANAN:") === 0)
+    return "WINNER:" + msg.substring("KAZANAN:".length);
+  if (msg.indexOf("KAZANANLAR:") === 0) {
+    var rest = msg.substring("KAZANANLAR:".length).replace(" ve ", " and ");
+    return "WINNERS:" + rest;
+  }
   return msg;
 }
 
@@ -99,26 +100,39 @@ function translateMoveHistoryToEnglish(arr) {
   if (!arr || !arr.length) return arr;
   var out = [];
   for (var i = 0; i < arr.length; i++) {
+
+    var entry = arr[i];
+
+    if (entry && typeof entry === "object" && entry.translationKey) {
+      out.push(
+        tSource(
+          entry.translationKey,
+          entry.englishParams || entry.params || {}
+        )
+      );
+      continue;
+    }
+
     var s = String(arr[i]);
     s = s.replace(
-      "LOOP detected (graph contains a cycle).",
-      "LOOP detected (graph contains a cycle).",
+      "LOOP tespit edildi (graf bir döngü içeriyor).",
+                  "LOOP detected (graph contains a cycle).",
     );
     s = s.replace(
-      "No loops remain. Game unlocked.",
+      "Loop kalmadı. Oyun açıldı.",
       "No loops remain. Game unlocked.",
     );
     s = s.replace(
-      "Another loop remains. Measurement required again.",
+      "Başka bir loop kaldı. Tekrar ölçüm gerekli.",
       "Another loop remains. Measurement required again.",
     );
-    s = s.replace("Measurement picks edge:", "Measurement picks edge");
-    s = s.replace("collapsed to →", "collapsed to");
+    s = s.replace("Ölçüm şu kenarı seçti:", "Measurement picks edge");
+    s = s.replace("çöktü →", "collapsed to");
     s = s.replace("(zincirleme)", "(propagated)");
-    s = s.replace("already classical", "already classical");
-    s = s.replace("propagation skipped", "propagation skipped");
-    s = s.replace("Scoring...", "Scoring...");
-    s = s.replace("Forced classical move:", "Forced classical move:");
+    s = s.replace("zaten klasik", "already classical");
+    s = s.replace("zincirleme atlandı", "propagation skipped");
+    s = s.replace("Puanlama yapılıyor...", "Scoring...");
+    s = s.replace("Zorunlu klasik hamle:", "Forced classical move:");
     out.push(s);
   }
   return out;
@@ -179,7 +193,7 @@ function sendFinishedGameBestEffort(payload) {
       headers: {
         "Content-Type": "application/json",
         "X-QXOX-KEY":
-          "sdkfks34FSDFSDojk390jfmklsd@#Elkfs@#$@#RWEFFsdljiojfiosd",
+        "sdkfks34FSDFSDojk390jfmklsd@#Elkfs@#$@#RWEFFsdljiojfiosd",
       },
       body: body,
     };
@@ -206,14 +220,14 @@ function sendFinishedGameBestEffort(payload) {
 }
 
 /* =======================
-   Global graph (loop detection)
-======================= */
+ *   Global graph (loop detection)
+ * ======================= */
 var globalGraph = {}; // node -> [{to, edgeId},...]
 var pairEdges = {}; // canonPair -> [edgeId,...]
 
 /* =======================
-   SVG & Nodes
-======================= */
+ *   SVG & Nodes
+ * ======================= */
 var svg = document.getElementById("board");
 
 var miniBoardEl = document.getElementById("miniBoard");
@@ -234,14 +248,11 @@ var miniCells = {}; // id -> div
 var MINI_ORDER = ["A1", "B1", "C1", "A2", "B2", "C2", "A3", "B3", "C3"];
 
 /* =======================
-   Count unfinished games (best-effort)
-   - We only send a small delta event (+1) when a started game is abandoned
-   - Never blocks gameplay
-======================= */
-var SAVE_UNFINISHED_URL = "qxox_save_unfinished.php"; // same-folder unfinished save
-var SERIES_START_URL = "qxox_series_api.php?a=start";
-var SERIES_UPDATE_URL = "qxox_series_api.php?a=update";
-var SERIES_FINISH_URL = "qxox_series_api.php?a=finish";
+ *   Count unfinished games (best-effort)
+ *   - We only send a small delta event (+1) when a started game is abandoned
+ *   - Never blocks gameplay
+ * ======================= */
+var SAVE_UNFINISHED_URL = "qxox_save_unfinished.php";
 
 var hasMeaningfulMoves = false; // becomes true after first real move
 var unfinishedCountedThisGame = false; // prevent double-counting for the same game
@@ -252,7 +263,7 @@ function getSessionId() {
     var v = localStorage.getItem(k);
     if (!v) {
       v =
-        "s-" + Math.random().toString(16).slice(2) + "-" + new Date().getTime();
+      "s-" + Math.random().toString(16).slice(2) + "-" + new Date().getTime();
       localStorage.setItem(k, v);
     }
     return v;
@@ -293,7 +304,7 @@ function sendUnfinishedBestEffort(reason) {
       headers: {
         "Content-Type": "application/json",
         "X-QXOX-KEY":
-          "sdkfks34FSDFSDojk390jfmklsd@#Elkfs@#$@#RWEFFsdljiojfiosd",
+        "sdkfks34FSDFSDojk390jfmklsd@#Elkfs@#$@#RWEFFsdljiojfiosd",
       },
       body: body,
     };
@@ -434,12 +445,12 @@ function applyMiniWinHighlights(wins) {
   var addLine = function (line) {
     for (var i = 0; i < line.length; i++) mark[line[i]] = true;
   };
-  for (var i = 0; i < wins.X.length; i++) addLine(wins.X[i]);
-  for (var j = 0; j < wins.O.length; j++) addLine(wins.O[j]);
-  for (var id in mark) {
-    if (mark.hasOwnProperty(id) && miniCells[id])
-      miniCells[id].classList.add("mbWin");
-  }
+    for (var i = 0; i < wins.X.length; i++) addLine(wins.X[i]);
+    for (var j = 0; j < wins.O.length; j++) addLine(wins.O[j]);
+    for (var id in mark) {
+      if (mark.hasOwnProperty(id) && miniCells[id])
+        miniCells[id].classList.add("mbWin");
+    }
 }
 function setMiniClassical(id, symbol) {
   // Keep for backwards compatibility: use main state then render.
@@ -481,77 +492,122 @@ function generatePositions() {
 var positions = generatePositions();
 
 /* =======================
-   UI
-======================= */
+ *   UI
+ * ======================= */
 function updateStatus() {
-  if (typeof tournamentStarted !== "undefined" && !tournamentStarted) {
-    try {
-      var s = document.getElementById("status");
-      if (s) s.innerHTML = "";
-    } catch (e) {}
+  if (!tournamentStarted) {
+    var statusElement = document.getElementById("status");
+    if (statusElement) statusElement.textContent = "";
     return;
   }
 
-  var txt = "Turn: " + players[currentPlayer].name;
+  var txt;
 
   if (gameOver) {
-    txt = "GAME OVER";
+    txt = t("quantum.statusGameOver");
   } else if (endingCheckRunning) {
-    txt = "Checking end-game conditions...";
+    txt = t("quantum.statusEvaluating");
   } else {
-    if (gameLocked) txt += " (LOCKED: measurement required)";
-    if (measurementRunning) txt += " (MEASUREMENT IN PROGRESS...)";
+    txt = t("quantum.statusTurn", {
+      player: players[currentPlayer].name
+    });
+
+    if (gameLocked) {
+      txt += " " + t("quantum.statusLocked");
+    }
+
+    if (measurementRunning) {
+      txt += " " + t("quantum.statusMeasuring");
+    }
   }
 
   document.getElementById("status").innerHTML = txt;
   // lets the CSS colour the status by whose turn it is
   document.getElementById("status").setAttribute("data-player", gameOver ? "" : currentPlayer);
 }
-function updateMoveLog() {
-  var html = "<b>Moves:</b><br>";
-  for (var i = 0; i < moveHistory.length; i++) {
-    html += i + 1 + ". " + moveHistory[i] + "<br>";
-  }
-  var logEl = document.getElementById("moveLog");
-  logEl.innerHTML = html;
-  // Final score is shown under the mini board (not inside the scrolling log)
-  if (boardFinalEl) {
-    boardFinalEl.innerHTML = gameOver && finalScoreHtml ? finalScoreHtml : "";
+
+
+function addMoveLog(key, params, englishParams) {
+  params = params || {};
+
+  moveHistory.push({
+    translationKey: key,
+    params: params,
+    englishParams: englishParams || params
+  });
+}
+
+function getMoveLogText(entry) {
+  if (typeof entry === "string") {
+    return entry;
   }
 
-  // Keep the newest entry visible when the log overflows
+  if (entry && entry.translationKey) {
+    return t(entry.translationKey, entry.params || {});
+  }
+
+  return String(entry);
+}
+
+
+function updateMoveLog() {
+  var logEl = document.getElementById("moveLog");
+  logEl.textContent = "";
+
+  var heading = document.createElement("b");
+  heading.textContent = t("quantum.movesHeading") + ":";
+  logEl.appendChild(heading);
+  logEl.appendChild(document.createElement("br"));
+
+  for (var i = 0; i < moveHistory.length; i++) {
+    logEl.appendChild(
+      document.createTextNode(
+        (i + 1) + ". " + getMoveLogText(moveHistory[i])
+      )
+    );
+    logEl.appendChild(document.createElement("br"));
+  }
+
+  if (boardFinalEl) {
+    boardFinalEl.innerHTML =
+    (gameOver && finalScoreHtml) ? finalScoreHtml : "";
+  }
+
   logEl.scrollTop = logEl.scrollHeight;
 }
 
 function showMeasureButton(show) {
   var btn = document.getElementById("measureBtn");
+
+  if (!btn) return;
+
   btn.style.display = show ? "inline-block" : "none";
   btn.disabled = !show;
 }
 
 /* =======================
-   Game end (classic-only)
-======================= */
+ *   Game end (classic-only)
+ * ======================= */
 var WIN_LINES = [
   ["A1", "A2", "A3"],
-  ["B1", "B2", "B3"],
-  ["C1", "C2", "C3"],
-  ["A1", "B1", "C1"],
-  ["A2", "B2", "C2"],
-  ["A3", "B3", "C3"],
-  ["A1", "B2", "C3"],
-  ["A3", "B2", "C1"],
+["B1", "B2", "B3"],
+["C1", "C2", "C3"],
+["A1", "B1", "C1"],
+["A2", "B2", "C2"],
+["A3", "B3", "C3"],
+["A1", "B2", "C3"],
+["A3", "B2", "C1"],
 ];
 
 function getWinningLines() {
   var wins = { X: [], O: [] };
   for (var i = 0; i < WIN_LINES.length; i++) {
     var a = WIN_LINES[i][0],
-      b = WIN_LINES[i][1],
-      c = WIN_LINES[i][2];
+    b = WIN_LINES[i][1],
+    c = WIN_LINES[i][2];
     var va = classicalValue[a],
-      vb = classicalValue[b],
-      vc = classicalValue[c];
+    vb = classicalValue[b],
+    vc = classicalValue[c];
     if (va && va === vb && va === vc) {
       wins[va].push([a, b, c]);
     }
@@ -581,17 +637,17 @@ function showWinningHighlights(lines) {
 
   function drawSegment(fromId, toId) {
     var pA = positions[fromId],
-      pB = positions[toId];
+    pB = positions[toId];
     if (!pA || !pB) return;
     var x1 = pA[0],
-      y1 = pA[1],
-      x2 = pB[0],
-      y2 = pB[1];
+    y1 = pA[1],
+    x2 = pB[0],
+    y2 = pB[1];
     var dx = x2 - x1,
-      dy = y2 - y1;
+    dy = y2 - y1;
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
     var ux = dx / len,
-      uy = dy / len;
+    uy = dy / len;
 
     // Start/end just outside node circles
     var shrink = R + 14;
@@ -658,17 +714,18 @@ function hasWinningChance(sym) {
   var opp = sym === "X" ? "O" : "X";
   for (var i = 0; i < WIN_LINES.length; i++) {
     var a = WIN_LINES[i][0],
-      b = WIN_LINES[i][1],
-      c = WIN_LINES[i][2];
+    b = WIN_LINES[i][1],
+    c = WIN_LINES[i][2];
     var va = classicalValue[a],
-      vb = classicalValue[b],
-      vc = classicalValue[c];
+    vb = classicalValue[b],
+    vc = classicalValue[c];
     if (va === opp || vb === opp || vc === opp) continue; // blocked
     if (va === null || vb === null || vc === null) return true;
   }
   return false;
 }
-function endGameWithScore(msg) {
+function endGameWithScore(resultKey, resultParams, canonicalResult) {
+  var msg = t(resultKey, resultParams);
   gameOver = true;
   endingCheckRunning = false;
   // Keep mini board readable: clear any pending (1st-click) selection on both graph and mini board.
@@ -687,37 +744,49 @@ function endGameWithScore(msg) {
   showMeasureButton(false);
 
   finalScoreHtml =
-    "<div style='margin-top:14px; padding:16px; border:3px solid #ffd54a; background:#000; color:#ffd54a; " +
-    "font-size:24px; font-weight:900; text-align:center; line-height:1.3;'>" +
-    msg +
-    "<br>" +
-    "<span style='font-size:24px;'>" +
-    players.X.name +
-    ": " +
-    scoreX +
-    " &nbsp;|&nbsp; " +
-    players.O.name +
-    ": " +
-    scoreO +
-    "</span>" +
-    "</div>";
+  "<div style='margin-top:14px; padding:16px; border:3px solid #ffd54a; background:#000; color:#ffd54a; " +
+  "font-size:24px; font-weight:900; text-align:center; line-height:1.3;'>" +
+  msg + "<br>" +
+  "<span style='font-size:24px;'>" +
+  t("quantum.scorePlayerX", {
+    player: players.X.name,
+    score: scoreX
+  }) +
+  " &nbsp;|&nbsp; " +
+  t("quantum.scorePlayerO", {
+    player: players.O.name,
+    score: scoreO
+  }) +
+  "</span></div>";
 
   var sp = document.getElementById("scorePanel");
   if (sp) {
     sp.innerHTML = finalScoreHtml;
     sp.style.display = "block";
   }
-  moveHistory.push("🏁 " + msg + " | X=" + scoreX + " / O=" + scoreO);
+  addMoveLog(
+    "quantum.logGameFinished",
+    {
+      result: msg,
+      scoreX: scoreX,
+      scoreO: scoreO
+    },
+    {
+      result: canonicalResult,
+      scoreX: scoreX,
+      scoreO: scoreO
+    }
+  );
   updateMoveLog();
   updateStatus();
 
   // Best-effort save (never blocks gameplay)
   // Decide who ended the game at GAME OVER time
-  lastEndedBy = autoPlayRunning ? "autoplay" : "human";
+  lastEndedBy = "human";
   try {
     setTimeout(function () {
       try {
-        var payload = buildFinishedGamePayload(msg);
+        var payload = buildFinishedGamePayload(canonicalResult);
         sendFinishedGameBestEffort(payload);
       } catch (e) {
         /* ignore */
@@ -749,17 +818,32 @@ function checkGameEndAfterNoLoops() {
       // Two winners: 2 points each
       scoreX += 2;
       scoreO += 2;
-      endGameWithScore("WINNERS: " + players.X.name + " and " + players.O.name);
+      endGameWithScore(
+        "quantum.resultWinners",
+        {
+          playerX: players.X.name,
+          playerO: players.O.name
+        },
+        "WINNERS: " + players.X.name + " and " + players.O.name
+      );
       return true;
     } else if (hasX) {
       // Single winner X: 3 points
       scoreX += 3;
-      endGameWithScore("WINNER: " + players.X.name);
+      endGameWithScore(
+        "quantum.resultWinner",
+        { player: players.X.name },
+        "WINNER: " + players.X.name
+      );
       return true;
     } else {
       // Single winner O: 3 points
       scoreO += 3;
-      endGameWithScore("WINNER: " + players.O.name);
+      endGameWithScore(
+        "quantum.resultWinner",
+        { player: players.O.name },
+        "WINNER: " + players.O.name
+      );
       return true;
     }
   }
@@ -773,7 +857,11 @@ function checkGameEndAfterNoLoops() {
     scoreO += 1;
     clearWinningHighlights();
     clearMiniWinHighlights();
-    endGameWithScore("DRAW");
+    endGameWithScore(
+      "quantum.resultDraw",
+      {},
+      "DRAW"
+    );
     return true;
   }
 
@@ -783,7 +871,11 @@ function checkGameEndAfterNoLoops() {
     scoreO += 1;
     clearWinningHighlights();
     clearMiniWinHighlights();
-    endGameWithScore("DRAW");
+    endGameWithScore(
+      "quantum.resultDraw",
+      {},
+      "DRAW"
+    );
     return true;
   }
 
@@ -791,9 +883,11 @@ function checkGameEndAfterNoLoops() {
 }
 
 /* =======================
-   Setup
-======================= */
+ *   Setup
+ * ======================= */
 function resetAll() {
+  gameSessionId++;
+
   svg.innerHTML = "";
   winOverlayGroup = null;
   nodes = {};
@@ -873,8 +967,8 @@ function startGame() {
 }
 
 /* =======================
-   Input
-======================= */
+ *   Input
+ * ======================= */
 function handleNodePick(id) {
   if (gameOver) return;
   if (gameLocked) return;
@@ -892,14 +986,11 @@ function handleNodePick(id) {
     var only = getOnlyEmptyNode();
     if (only && id === only) {
       setClassical(id, currentPlayer);
-      moveHistory.push(
-        "⚡ Forced classical move: " +
-          players[currentPlayer].name +
-          " played " +
-          id +
-          " = " +
-          currentPlayer,
-      );
+      addMoveLog("quantum.logForcedClassicalMove", {
+        player: players[currentPlayer].name,
+        cell: id,
+        symbol: currentPlayer
+      });
       selectedNodes = [];
       updateMoveLog();
       // After this forced move, check game end immediately.
@@ -948,8 +1039,8 @@ document.addEventListener("keydown", function (e) {
 });
 
 /* =======================
-   Move
-======================= */
+ *   Move
+ * ======================= */
 function makeMove() {
   if (gameOver) return;
   if (gameLocked) return;
@@ -964,9 +1055,12 @@ function makeMove() {
   // First real move has happened
   hasMeaningfulMoves = true;
 
-  moveHistory.push(
-    players[currentPlayer].name + " : " + label + " (" + a + " → " + b + ")",
-  );
+  addMoveLog("quantum.logMove", {
+    player: players[currentPlayer].name,
+    label: label,
+    from: a,
+    to: b
+  });
 
   var edgeInfo = drawEdge(a, b, label);
 
@@ -998,7 +1092,7 @@ function makeMove() {
   var cycle = detectAnyCycleGlobal();
   if (cycle && cycle.edgeIds && cycle.edgeIds.length > 0) {
     highlightLoopEdges(cycle.edgeIds);
-    moveHistory.push("⚠ LOOP detected (graph contains a cycle).");
+    addMoveLog("quantum.logLoopDetected");
     updateMoveLog();
 
     gameLocked = true;
@@ -1017,8 +1111,8 @@ function switchPlayer() {
 }
 
 /* =======================
-   Quantum mark storage
-======================= */
+ *   Quantum mark storage
+ * ======================= */
 function placeQuantumMark(nodeId, sPoint, tDir, label, idx, edgeId) {
   var center = positions[nodeId];
   var dx = center[0] - sPoint[0];
@@ -1043,8 +1137,8 @@ function placeQuantumMark(nodeId, sPoint, tDir, label, idx, edgeId) {
   nodeMarks[nodeId].push({
     edgeId: edgeId,
     symbol: label.charAt(0),
-    label: label,
-    textEl: t,
+                         label: label,
+                         textEl: t,
   });
   renderMiniCell(nodeId);
 }
@@ -1078,8 +1172,8 @@ function removeMarksByEdge(nodeId, edgeId) {
 }
 
 /* =======================
-   Classical mark
-======================= */
+ *   Classical mark
+ * ======================= */
 function setClassical(nodeId, symbol) {
   if (classicalValue[nodeId] === symbol) return;
 
@@ -1111,8 +1205,8 @@ function setClassical(nodeId, symbol) {
 }
 
 /* =======================
-   Geometry helpers
-======================= */
+ *   Geometry helpers
+ * ======================= */
 function norm(v) {
   var l = hypot2(v[0], v[1]) || 1;
   return [v[0] / l, v[1] / l];
@@ -1147,7 +1241,7 @@ function parseId(id) {
 }
 function isNeighborOrDiag(a, b) {
   var A = parseId(a),
-    B = parseId(b);
+  B = parseId(b);
   return (
     Math.abs(A.c - B.c) <= 1 &&
     Math.abs(A.r - B.r) <= 1 &&
@@ -1162,9 +1256,9 @@ function isDiagonalThroughCenter(a, b) {
 
 
 /* =======================
-   Edge drawing
-   outward pairs: 1 outside, 2 inside...
-======================= */
+ *   Edge drawing
+ *   outward pairs: 1 outside, 2 inside...
+ * ======================= */
 var OUTWARD_RULES = {
   "A1-A3": [-1, 0], // outside = left
   "A1-C1": [0, -1], // outside = up
@@ -1172,10 +1266,137 @@ var OUTWARD_RULES = {
   "A3-C3": [0, 1], // outside = down
 };
 
+function drawEdge(a, b, label) {
+  var key = canonKey(a, b);
+  if (!edgesBetween[key]) edgesBetween[key] = 0;
+  edgesBetween[key]++;
+  var idx = edgesBetween[key];
+
+  // canonical geometry orientation
+  var aCan = a < b ? a : b;
+  var bCan = a < b ? b : a;
+  var reversed = a !== aCan;
+
+  var pA = positions[aCan];
+  var pB = positions[bCan];
+
+  var v = sub(pB, pA);
+  var n = norm(perp(v));
+
+  var mode = "general";
+  if (OUTWARD_RULES[key]) mode = "outward";
+  else if (isNeighborOrDiag(aCan, bCan)) mode = "neighbor";
+  else if (isDiagonalThroughCenter(aCan, bCan)) mode = "diagCenter";
+
+  if (mode === "outward") {
+    var forced = OUTWARD_RULES[key];
+    if (dot(n, forced) < 0) n = mul(n, -1);
+  }
+
+  var baseCurve = 60;
+  var stepCurve = 22;
+  var side = 1;
+  var mag = baseCurve;
+
+  if (mode === "outward") {
+    var level = Math.ceil(idx / 2);
+    mag = baseCurve + (level - 1) * stepCurve;
+    side = idx % 2 === 1 ? 1 : -1;
+  } else if (mode === "neighbor" || mode === "diagCenter") {
+    var pairLevel = Math.ceil(idx / 2);
+    mag = baseCurve + (pairLevel - 1) * stepCurve;
+    side = idx % 2 === 1 ? 1 : -1;
+  } else {
+    side = idx % 2 === 1 ? 1 : -1;
+    mag = baseCurve + Math.floor((idx - 1) / 2) * stepCurve;
+  }
+
+  var m = mid(pA, pB);
+  var pc = add(m, mul(n, mag * side));
+
+  var uA = norm(sub(pc, pA));
+  var uB = norm(sub(pc, pB));
+  var sA = add(pA, mul(uA, R - 2));
+  var sB = add(pB, mul(uB, R - 2));
+
+  var tries = 0;
+  while (curveTouchesNode(sA, pc, sB, aCan, bCan) && tries < MAX_TRIES) {
+    mag += 12;
+    pc = add(m, mul(n, mag * side));
+    uA = norm(sub(pc, pA));
+    uB = norm(sub(pc, pB));
+    sA = add(pA, mul(uA, R - 2));
+    sB = add(pB, mul(uB, R - 2));
+    tries++;
+  }
+
+  var tA = norm(sub(pc, sA));
+  var tB = norm(sub(sB, pc));
+
+  // map back to actual order
+  var s1, s2, t1, t2;
+  if (!reversed) {
+    s1 = sA;
+    s2 = sB;
+    t1 = tA;
+    t2 = tB;
+  } else {
+    s1 = sB;
+    s2 = sA;
+    t1 = mul(tB, -1);
+    t2 = mul(tA, -1);
+  }
+
+  var d =
+  "M " +
+  s1[0] +
+  " " +
+  s1[1] +
+  " Q " +
+  pc[0] +
+  " " +
+  pc[1] +
+  " " +
+  s2[0] +
+  " " +
+  s2[1];
+
+  var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  path.setAttribute("d", d);
+  path.setAttribute("fill", "none");
+  path.setAttribute("stroke", players[currentPlayer].color);
+  path.setAttribute("stroke-width", EDGE_STROKE_WIDTH);
+  path.setAttribute("stroke-linecap", "round");
+  svg.insertBefore(path, svg.firstChild);
+
+  var midP = quadPoint(s1, pc, s2, 0.5);
+  var tt = document.createElementNS("http://www.w3.org/2000/svg", "text");
+  tt.setAttribute("x", midP[0]);
+  tt.setAttribute("y", midP[1] - 6);
+  tt.setAttribute("fill", players[currentPlayer].color);
+  tt.setAttribute("class", "edgeLabel");
+  tt.setAttribute("text-anchor", "middle");
+  tt.textContent = label;
+  svg.appendChild(tt);
+
+  var edgeId = key + "#" + idx + "#" + currentPlayer;
+
+  edgeStore[edgeId] = {
+    pathEl: path,
+    labelEl: tt,
+    a: a,
+    b: b,
+    player: currentPlayer,
+    symbol: label.charAt(0),
+    label: label,
+  };
+
+  return { s1: s1, s2: s2, t1: t1, t2: t2, idx: idx, edgeId: edgeId };
+}
 
 /* =======================
-   Graph update for loop detection
-======================= */
+ *   Graph update for loop detection
+ * ======================= */
 function initGraphNodeIfNeeded(id) {
   if (!globalGraph[id]) globalGraph[id] = [];
 }
@@ -1238,8 +1459,8 @@ function removeEdgeEverywhere(edgeId) {
 }
 
 /* =======================
-   Loop detection
-======================= */
+ *   Loop detection
+ * ======================= */
 function detectAnyCycleGlobal() {
   // 2-edge cycle (parallel edges)
   for (var pk in pairEdges) {
@@ -1322,14 +1543,26 @@ function detectAnyCycleGlobal() {
 }
 
 /* =======================
-   Highlight / Clear
-======================= */
+ *   Highlight / Clear
+ * ======================= */
+function highlightLoopEdges(edgeIds) {
+  clearLoopHighlight();
+  loopEdgeIds = edgeIds.slice(0);
+
+  for (var i = 0; i < loopEdgeIds.length; i++) {
+    var id = loopEdgeIds[i];
+    var obj = edgeStore[id];
+    if (obj && obj.pathEl) {
+      obj.pathEl.classList.add("loopEdge");
+    }
+  }
+}
 
 
 /* =======================
-   Measurement (animated)
-   - 0.5s per step
-======================= */
+ *   Measurement (animated)
+ *   - 0.5s per step
+ * ======================= */
 function performMeasurementAnimated() {
   if (gameOver) return;
   if (!gameLocked) return;
@@ -1369,7 +1602,7 @@ function performMeasurementAnimated() {
     var cycle = detectAnyCycleGlobal();
     if (cycle && cycle.edgeIds && cycle.edgeIds.length > 0) {
       highlightLoopEdges(cycle.edgeIds);
-      moveHistory.push("⚠ Another loop remains. Measurement required again.");
+      addMoveLog("quantum.logAnotherLoopRemains");
       updateMoveLog();
 
       gameLocked = true;
@@ -1380,7 +1613,7 @@ function performMeasurementAnimated() {
       return;
     }
 
-    moveHistory.push("✅ No loops remain. Game unlocked.");
+    addMoveLog("quantum.logNoLoopsRemain");
     updateMoveLog();
 
     // Measurement UI should disappear once resolved
@@ -1393,7 +1626,7 @@ function performMeasurementAnimated() {
     setTimeout(function () {
       try {
         // Show a short scoring line in the log so it's visible before the game may end.
-        moveHistory.push("🧮 Scoring...");
+        addMoveLog("quantum.logScoring")
         updateMoveLog();
 
         // Start end-game evaluation at this point (classical nodes + no-winning-chance)
@@ -1414,9 +1647,9 @@ function performMeasurementAnimated() {
         gameLocked = false;
         measurementRunning = false;
         showMeasureButton(false);
-        moveHistory.push(
-          "❌ End-check error: " + (e && e.message ? e.message : e),
-        );
+        addMoveLog("quantum.logEndCheckError", {
+          error: e && e.message ? e.message : e
+        });
         updateMoveLog();
         updateStatus();
       }
@@ -1468,19 +1701,19 @@ function performMeasurementAnimated() {
     // Propagate collapse to u if u not classical
     if (classicalValue[u] === null) {
       setClassical(u, sym2);
-      moveHistory.push("✅ " + u + " collapsed to → " + sym2 + " (propagated)");
+      addMoveLog("quantum.logCollapsedPropagated", {
+        cell: u,
+        symbol: sym2
+      });
       updateMoveLog();
 
       // add u to queue
       nodeQueue.push(u);
     } else {
-      moveHistory.push(
-        "ℹ " +
-          u +
-          " already classical (" +
-          classicalValue[u] +
-          "), propagation skipped",
-      );
+      addMoveLog("quantum.logAlreadyClassical", {
+        cell: u,
+        symbol: classicalValue[u]
+      });
       updateMoveLog();
     }
 
@@ -1512,22 +1745,21 @@ function performMeasurementAnimated() {
     // pick random endpoint
     collapseNode = Math.random() < 0.5 ? edge.a : edge.b;
 
-    moveHistory.push(
-      "🎲 Measurement picks edge: " +
-        edge.label +
-        " (" +
-        edge.a +
-        "–" +
-        edge.b +
-        "), symbol=" +
-        symbol,
-    );
+    addMoveLog("quantum.logMeasurementPicksEdge", {
+      label: edge.label,
+      from: edge.a,
+      to: edge.b,
+      symbol: symbol
+    });
     updateMoveLog();
 
     // Wait 0.5s then do the collapse
     sleepStep(function () {
       setClassical(collapseNode, symbol);
-      moveHistory.push("✅ " + collapseNode + " collapsed to → " + symbol);
+      addMoveLog("quantum.logCollapsed", {
+        cell: collapseNode,
+        symbol: symbol
+      });
       updateMoveLog();
 
       // remove chosen edge
@@ -1550,207 +1782,26 @@ document.getElementById("measureBtn").onclick = function () {
 };
 
 /* =======================
-   Edge label midpoint (for drawing)
-======================= */
-function quadPoint(p0, p1, p2, t) {
-  var u = 1 - t;
-  return [
-    u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
-    u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1],
-  ];
-}
-
-/* =======================
-   Edge drawing helpers
-======================= */
-function curveTouchesNode(p0, pc, p2, excludeA, excludeB) {
-  var minDist = R + EDGE_CLEAR_PAD + EDGE_STROKE_WIDTH / 2;
-  for (var id in positions) {
-    if (id === excludeA || id === excludeB) continue;
-    var c = positions[id];
-    for (var i = 0; i <= SAMPLE_STEPS; i++) {
-      var tt = i / SAMPLE_STEPS;
-      var q = quadPoint(p0, pc, p2, tt);
-      if (dist(q, c) < minDist) return true;
-    }
-  }
-  return false;
-}
-
-/* outward pairs: 1 outside, 2 inside... */
-var OUTWARD_RULES = {
-  "A1-A3": [-1, 0],
-  "A1-C1": [0, -1],
-  "C1-C3": [1, 0],
-  "A3-C3": [0, 1],
-};
-
-function drawEdge(a, b, label) {
-  var key = canonKey(a, b);
-  if (!edgesBetween[key]) edgesBetween[key] = 0;
-  edgesBetween[key]++;
-  var idx = edgesBetween[key];
-
-  var aCan = a < b ? a : b;
-  var bCan = a < b ? b : a;
-  var reversed = a !== aCan;
-
-  var pA = positions[aCan];
-  var pB = positions[bCan];
-
-  var v = sub(pB, pA);
-  var n = norm(perp(v));
-
-  var mode = "general";
-  if (OUTWARD_RULES[key]) mode = "outward";
-  else if (isNeighborOrDiag(aCan, bCan)) mode = "neighbor";
-  else if (isDiagonalThroughCenter(aCan, bCan)) mode = "diagCenter";
-
-  if (mode === "outward") {
-    var forced = OUTWARD_RULES[key];
-    if (dot(n, forced) < 0) n = mul(n, -1);
-  }
-
-  var baseCurve = 60;
-  var stepCurve = 22;
-  var side = 1;
-  var mag = baseCurve;
-
-  if (mode === "outward") {
-    var level = Math.ceil(idx / 2);
-    mag = baseCurve + (level - 1) * stepCurve;
-    side = idx % 2 === 1 ? 1 : -1;
-  } else if (mode === "neighbor" || mode === "diagCenter") {
-    var pairLevel = Math.ceil(idx / 2);
-    mag = baseCurve + (pairLevel - 1) * stepCurve;
-    side = idx % 2 === 1 ? 1 : -1;
-  } else {
-    side = idx % 2 === 1 ? 1 : -1;
-    mag = baseCurve + Math.floor((idx - 1) / 2) * stepCurve;
-  }
-
-  var m = mid(pA, pB);
-  var pc = add(m, mul(n, mag * side));
-
-  var uA = norm(sub(pc, pA));
-  var uB = norm(sub(pc, pB));
-  var sA = add(pA, mul(uA, R - 2));
-  var sB = add(pB, mul(uB, R - 2));
-
-  var tries = 0;
-  while (curveTouchesNode(sA, pc, sB, aCan, bCan) && tries < MAX_TRIES) {
-    mag += 12;
-    pc = add(m, mul(n, mag * side));
-    uA = norm(sub(pc, pA));
-    uB = norm(sub(pc, pB));
-    sA = add(pA, mul(uA, R - 2));
-    sB = add(pB, mul(uB, R - 2));
-    tries++;
-  }
-
-  var tA = norm(sub(pc, sA));
-  var tB = norm(sub(sB, pc));
-
-  var s1, s2, t1, t2;
-  if (!reversed) {
-    s1 = sA;
-    s2 = sB;
-    t1 = tA;
-    t2 = tB;
-  } else {
-    s1 = sB;
-    s2 = sA;
-    t1 = mul(tB, -1);
-    t2 = mul(tA, -1);
-  }
-
-  var d =
-    "M " +
-    s1[0] +
-    " " +
-    s1[1] +
-    " Q " +
-    pc[0] +
-    " " +
-    pc[1] +
-    " " +
-    s2[0] +
-    " " +
-    s2[1];
-
-  var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", d);
-  path.setAttribute("fill", "none");
-  path.setAttribute("stroke", players[currentPlayer].color);
-  path.setAttribute("stroke-width", EDGE_STROKE_WIDTH);
-  path.setAttribute("stroke-linecap", "round");
-  svg.insertBefore(path, svg.firstChild);
-
-  var midP = quadPoint(s1, pc, s2, 0.5);
-  var tt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-  tt.setAttribute("x", midP[0]);
-  tt.setAttribute("y", midP[1] - 6);
-  tt.setAttribute("fill", players[currentPlayer].color);
-  tt.setAttribute("class", "edgeLabel");
-  tt.setAttribute("text-anchor", "middle");
-  tt.textContent = label;
-  svg.appendChild(tt);
-
-  var edgeId = key + "#" + idx + "#" + currentPlayer;
-
-  edgeStore[edgeId] = {
-    pathEl: path,
-    labelEl: tt,
-    a: a,
-    b: b,
-    player: currentPlayer,
-    symbol: label.charAt(0),
-    label: label,
-  };
-
-  return { s1: s1, s2: s2, t1: t1, t2: t2, idx: idx, edgeId: edgeId };
-}
-
-/* =======================
-   Highlight / Clear
-======================= */
-function highlightLoopEdges(edgeIds) {
-  clearLoopHighlight();
-  loopEdgeIds = edgeIds.slice(0);
-
-  for (var i = 0; i < loopEdgeIds.length; i++) {
-    var id = loopEdgeIds[i];
-    var obj = edgeStore[id];
-    if (obj && obj.pathEl) {
-      obj.pathEl.classList.add("loopEdge");
-    }
-  }
-}
-function clearLoopHighlight() {
-  for (var i = 0; i < loopEdgeIds.length; i++) {
-    var id = loopEdgeIds[i];
-    var obj = edgeStore[id];
-    if (obj && obj.pathEl) {
-      obj.pathEl.classList.remove("loopEdge");
-    }
-  }
-  loopEdgeIds = [];
-}
-
-/* =======================
-   INIT
-======================= */
+ *   INIT
+ * ======================= */
+applyTranslations();
 createMiniBoard();
+
 document.getElementById("startBtn").onclick = tournamentStart;
-// Auto-start on page load (NEW GAME)
-// tournament mode: no auto-start
+
 wireDebugButtons();
 updateMoveLog();
 updateStatus();
 
+document.addEventListener("qxox:languagechange", function () {
+  updateStatus();
+  updateMoveLog();
+  updateTournamentPanel();
+});
+
 /* =======================
-   Debug helpers
-======================= */
+ *   Debug helpers
+ * ======================= */
 function pickTwoRandomAvailable() {
   var avail = [];
   for (var id in positions) {
@@ -1769,6 +1820,8 @@ function pickTwoRandomAvailable() {
 }
 
 function simulateMove(a, b, done) {
+  var runId = gameSessionId;
+
   // Perform exactly like a human: pick first node, then second node.
   if (gameOver) {
     if (done) done(false);
@@ -1792,8 +1845,11 @@ function simulateMove(a, b, done) {
   }
 
   handleNodePick(a);
-  setTimeout(function () {
+  setTimeout(function() {
+    if (runId !== gameSessionId) return;
+
     handleNodePick(b);
+
     if (done) done(true);
   }, AUTOPLAY_STEP_MS);
 }
@@ -1850,43 +1906,6 @@ function dbgFiveRandomMoves() {
   step();
 }
 
-var autoPlayRunning = false;
-var autoPlayUsedThisGame = false;
-function dbgAutoPlayToEnd() {
-  if (autoPlayRunning) return;
-  autoPlayRunning = true;
-
-  function tick() {
-    if (gameOver) {
-      autoPlayRunning = false;
-      return;
-    }
-
-    if (measurementRunning) {
-      setTimeout(tick, AUTOPLAY_STEP_MS);
-      return;
-    }
-
-    if (gameLocked) {
-      // behave like user: press measurement button
-      pressMeasurementButton();
-      setTimeout(tick, AUTOPLAY_STEP_MS);
-      return;
-    }
-
-    var pair = pickTwoRandomAvailable();
-    if (!pair) {
-      setTimeout(tick, AUTOPLAY_STEP_MS);
-      return;
-    }
-
-    simulateMove(pair[0], pair[1], function () {
-      setTimeout(tick, AUTOPLAY_STEP_MS);
-    });
-  }
-
-  tick();
-}
 
 function dbgSetupEightClassicOneEmpty() {
   // Goal: create a connected component of 8 nodes that will collapse,
@@ -1924,16 +1943,10 @@ function dbgSetupEightClassicOneEmpty() {
     loopB = starTargets[Math.floor(Math.random() * starTargets.length)];
   }
 
-  moveHistory.push(
-    "🧪 Debug setup: one empty cell remains = " + lastEmpty + ".",
-  );
-  moveHistory.push(
-    "🧪 A random star is built from B2 to 7 cells, then a loop edge is added: " +
-      loopA +
-      "–" +
-      loopB +
-      ".",
-  );
+  addMoveLog("quantum.logCollapsed", {
+    cell: collapseNode,
+    symbol: symbol
+  });
   updateMoveLog();
 
   var phase = 0; // 0 build star, 1 add loop edge, 2 wait for measurement/collapse to finish
@@ -1978,11 +1991,9 @@ function dbgSetupEightClassicOneEmpty() {
     if (phase === 1) {
       if (classicalValue[loopA] !== null || classicalValue[loopB] !== null) {
         // if classical already, just stop; user can still test last move logic
-        moveHistory.push(
-          "🧪 Loop edge skipped (both endpoints are already classical). Click the empty cell: " +
-            lastEmpty +
-            ".",
-        );
+        addMoveLog("quantum.debugLoopEdgeSkipped", {
+          cell: lastEmpty
+        });
         updateMoveLog();
         return;
       }
@@ -1997,11 +2008,9 @@ function dbgSetupEightClassicOneEmpty() {
     // We stop once the game is unlocked again so the user can play the last move.
     if (phase === 2) {
       if (!gameLocked) {
-        moveHistory.push(
-          "🧪 Debug setup complete. If the game is still active, click the last empty cell: " +
-            lastEmpty +
-            ".",
-        );
+        addMoveLog("quantum.debugSetupComplete", {
+          cell: lastEmpty
+        });
         updateMoveLog();
         return;
       }
@@ -2016,11 +2025,10 @@ function dbgSetupEightClassicOneEmpty() {
 function wireDebugButtons() {
   var b1 = document.getElementById("dbgCenterStarBtn");
   var b2 = document.getElementById("dbgFiveMovesBtn");
-  var b3 = document.getElementById("dbgAutoPlayBtn");
   var b4 = document.getElementById("dbgAlmostFullBtn");
+
   if (b1) b1.onclick = dbgCenterStar;
   if (b2) b2.onclick = dbgFiveRandomMoves;
-  if (b3) b3.onclick = dbgAutoPlayToEnd;
   if (b4) b4.onclick = dbgSetupEightClassicOneEmpty;
 }
 
@@ -2038,421 +2046,207 @@ try {
   });
 } catch (e) {}
 
-/* =======================
-   Tournament mode (4 rounds)
-   - Asks player names once
-   - Alternates first player each round
-   - Keeps cumulative score (sum of per-game points)
-   - Locks after 4 rounds (refresh to restart)
-   - Debug autoplay still available; each press plays ONLY the current round
-======================= */
 
-var TOURNAMENT_MAX_ROUNDS = 4; // set by PHP (trN)
-var TOURNAMENT_AUTOPLAY_ENABLED = 0; // set by PHP (trNauto)
+/* =======================
+ *   Tournament controller
+ * ======================= */
+
+var TOURNAMENT_MAX_ROUNDS = 4;
 var tournamentStarted = false;
-var tournamentRound = 0; // 1..4
+var tournamentRound = 0;
 var tournamentTotalX = 0;
 var tournamentTotalO = 0;
-
-// Series DB tracking
-var seriesId = null;
-var seriesFirstPlayers = {}; // match_no -> 'X'/'O'
-var seriesSaveEnabled = true;
-
-var autoUsedThisRound = false; // autoplay can be used once per round
+var tournamentResultCounted = false;
+var autoUsedThisRound = false;
 
 var nextRoundBtn = document.getElementById("nextRoundBtn");
 var tournamentPanelEl = document.getElementById("tournamentPanel");
 
-function safePromptName(msg, fallback) {
-  var v = null;
-  try {
-    v = prompt(msg, fallback || "");
-  } catch (e) {
-    v = null;
+function safePromptName(message) {
+  var name = window.prompt(message, "");
+
+  if (name === null) return null;
+
+  name = String(name).trim();
+
+  if (name.length > 30) {
+    name = name.substring(0, 30);
   }
-  if (v === null) return null; // cancelled
-  v = String(v).replace(/^\s+|\s+$/g, "");
-  if (!v) v = fallback || "";
-  if (v.length > 30) v = v.substring(0, 30);
-  return v;
+
+  return name;
 }
 
-function uuidv4() {
-  // RFC4122 v4 UUID, best-effort
-  try {
-    if (window.crypto && crypto.getRandomValues) {
-      var buf = new Uint8Array(16);
-      crypto.getRandomValues(buf);
-      buf[6] = (buf[6] & 0x0f) | 0x40;
-      buf[8] = (buf[8] & 0x3f) | 0x80;
-      var b = Array.from(buf).map(function (x) {
-        return ("00" + x.toString(16)).slice(-2);
-      });
-      return (
-        b.slice(0, 4).join("") +
-        "-" +
-        b.slice(4, 6).join("") +
-        "-" +
-        b.slice(6, 8).join("") +
-        "-" +
-        b.slice(8, 10).join("") +
-        "-" +
-        b.slice(10, 16).join("")
-      );
-    }
-  } catch (e) {}
-  // Fallback (not cryptographically strong)
-  var s = "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, function (c) {
-    var r = (Math.random() * 16) | 0,
-      v = c === "x" ? r : (r & 0x3) | 0x8;
-    return v.toString(16);
-  });
-  return s;
+function setNextRoundVisible(visible) {
+  if (!nextRoundBtn) return;
+
+  nextRoundBtn.style.display =
+  visible ? "inline-block" : "none";
 }
 
-function postJSONBestEffort(url, obj) {
-  if (!url) return;
-  try {
-    if (obj && typeof obj === "object" && !("api_key" in obj)) {
-      obj.api_key = typeof QXOX_API_KEY !== "undefined" ? QXOX_API_KEY : "";
-    }
-  } catch (e) {}
-  try {
-    // local file guard
-    if (location && location.protocol === "file:") return;
-  } catch (e) {}
-  try {
-    fetch(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "X-QXOX-KEY": typeof QXOX_API_KEY !== "undefined" ? QXOX_API_KEY : "",
-      },
-      body: JSON.stringify(obj),
-      keepalive: true,
-    }).catch(function (_e) {});
-  } catch (e) {}
-}
-
-// Anonymize any saved payload: keep only X/O identities (no names).
-function anonymizeFinishedPayload(payload) {
-  try {
-    var p = deepCloneJSON(payload);
-    if (!p || !p.game) return payload;
-
-    // Force players to X/O
-    if (!p.game.players) p.game.players = {};
-    if (!p.game.players.X) p.game.players.X = {};
-    if (!p.game.players.O) p.game.players.O = {};
-
-    // UI names may exist; store for replacement
-    var uiX = p.game.players.X.name ? String(p.game.players.X.name) : "";
-    var uiO = p.game.players.O.name ? String(p.game.players.O.name) : "";
-
-    p.game.players.X.name = "X";
-    p.game.players.O.name = "O";
-
-    // Normalize resultText using score if possible
-    try {
-      var sx =
-        p.game.score && typeof p.game.score.X === "number"
-          ? p.game.score.X
-          : null;
-      var so =
-        p.game.score && typeof p.game.score.O === "number"
-          ? p.game.score.O
-          : null;
-      if (sx !== null && so !== null) {
-        if (sx > so) p.game.resultText = "WINNER: X";
-        else if (so > sx) p.game.resultText = "WINNER: O";
-        else p.game.resultText = "DRAW";
-      }
-    } catch (e) {}
-
-    // Replace any names inside moveHistory lines (best-effort)
-    if (Array.isArray(p.game.moveHistory)) {
-      p.game.moveHistory = p.game.moveHistory.map(function (line) {
-        if (line === null || line === undefined) return line;
-        var s = String(line);
-        // Replace UI names if present
-        if (uiX) s = s.split(uiX).join("X");
-        if (uiO) s = s.split(uiO).join("O");
-        // Also common defaults
-        s = s
-          .split("Xio")
-          .join("X")
-          .split("Oni")
-          .join("O")
-          .split("XIO")
-          .join("X")
-          .split("ONI")
-          .join("O");
-        return s;
-      });
-    }
-    return p;
-  } catch (e) {
-    return payload;
-  }
-}
-
-function updateTournamentPanel(extraLine) {
+function updateTournamentPanel(extraKey) {
   if (!tournamentPanelEl) return;
+
   if (!tournamentStarted) {
     tournamentPanelEl.style.display = "none";
-    tournamentPanelEl.innerHTML = "";
+    tournamentPanelEl.textContent = "";
     return;
   }
+
   tournamentPanelEl.style.display = "block";
+  tournamentPanelEl.textContent = "";
 
-  var first = tournamentRound % 2 === 1 ? players.X.name : players.O.name;
-
-  var html = "";
-  html += "<b>" + TOURNAMENT_MAX_ROUNDS + " game series</b><br>";
-  html +=
-    "Game: <b>" + tournamentRound + "/" + TOURNAMENT_MAX_ROUNDS + "</b><br>";
-  html += "First player this round: <b>" + first + "</b><br>";
-  html += "<hr style='border:0;border-top:1px solid #333;margin:8px 0;'>";
-  html += "Series score:<br>";
-  html += "<b>" + players.X.name + "</b>: <b>" + tournamentTotalX + "</b><br>";
-  html += "<b>" + players.O.name + "</b>: <b>" + tournamentTotalO + "</b><br>";
-  if (extraLine) {
-    html += "<hr style='border:0;border-top:1px solid #333;margin:8px 0;'>";
-    html += extraLine;
+  function addLine(text) {
+    tournamentPanelEl.appendChild(
+      document.createTextNode(text)
+    );
+    tournamentPanelEl.appendChild(
+      document.createElement("br")
+    );
   }
-  tournamentPanelEl.innerHTML = html;
+
+  var firstPlayer =
+  tournamentRound % 2 === 1
+  ? players.X.name
+  : players.O.name;
+
+  var heading = document.createElement("strong");
+  heading.textContent = t("tournament.seriesTitle", {
+    count: TOURNAMENT_MAX_ROUNDS
+  });
+
+  tournamentPanelEl.appendChild(heading);
+  tournamentPanelEl.appendChild(
+    document.createElement("br")
+  );
+
+  addLine(t("tournament.gameNumber", {
+    current: tournamentRound,
+    total: TOURNAMENT_MAX_ROUNDS
+  }));
+
+  addLine(t("tournament.firstPlayer", {
+    player: firstPlayer
+  }));
+
+  tournamentPanelEl.appendChild(
+    document.createElement("hr")
+  );
+
+  addLine(t("tournament.seriesScore"));
+  addLine(players.X.name + ": " + tournamentTotalX);
+  addLine(players.O.name + ": " + tournamentTotalO);
+
+  if (extraKey) {
+    tournamentPanelEl.appendChild(
+      document.createElement("hr")
+    );
+    addLine(t(extraKey));
+  }
 }
 
-function setStartButtonHidden() {
-  var sb = document.getElementById("startBtn");
-  if (sb) sb.style.display = "none";
-}
-function setNextRoundVisible(on) {
-  if (!nextRoundBtn) return;
-  nextRoundBtn.style.display = on ? "inline-block" : "none";
-}
-
-function beginRound(roundNo) {
+function beginTournamentRound(roundNumber) {
   resetAll();
+
   createNodes();
   clearMiniWinHighlights();
   renderMiniBoardAll();
 
-  currentPlayer = roundNo % 2 === 1 ? "X" : "O";
-  seriesFirstPlayers[roundNo] = currentPlayer;
+  tournamentRound = roundNumber;
+  currentPlayer =
+  roundNumber % 2 === 1 ? "X" : "O";
+
+  tournamentResultCounted = false;
+  autoUsedThisRound = false;
+
+  setNextRoundVisible(false);
+
+  var autoplayButton =
+  document.getElementById("dbgAutoPlayBtn");
+
+  if (autoplayButton) {
+    autoplayButton.disabled = false;
+    autoplayButton.style.opacity = "1";
+  }
 
   updateMoveLog();
   updateStatus();
-
-  setNextRoundVisible(false);
-  autoUsedThisRound = false;
-  try {
-    var b = document.getElementById("dbgAutoPlayBtn");
-    if (b) {
-      b.disabled = false;
-      b.style.opacity = "1";
-    }
-  } catch (e) {}
   updateTournamentPanel();
 }
 
 function tournamentStart() {
   if (tournamentStarted) return;
 
-  var n1 = safePromptName("Player 1 name (X):", "");
-  if (n1 === null) return;
-  var n2 = safePromptName("Player 2 name (O):", "");
-  if (n2 === null) return;
+  var nameX = safePromptName(
+    t("tournament.playerXPrompt")
+  );
+  if (nameX === null) return;
 
-  // Consistent display everywhere: Name (X) / Name (O)
-  var disp1 = n1 && n1.length ? n1 : "Name1";
-  var disp2 = n2 && n2.length ? n2 : "Name2";
-  players.X.name = disp1 + " (X)";
-  try {
-    document.getElementById("p1Label").textContent = players.X.name;
-  } catch (e) {}
-  players.O.name = disp2 + " (O)";
-  try {
-    document.getElementById("p2Label").textContent = players.O.name;
-  } catch (e) {}
+  var nameO = safePromptName(
+    t("tournament.playerOPrompt")
+  );
+  if (nameO === null) return;
+
+  players.X.name = (nameX || "Player 1") + " (X)";
+  players.O.name = (nameO || "Player 2") + " (O)";
 
   tournamentStarted = true;
-  tournamentRound = 1;
   tournamentTotalX = 0;
   tournamentTotalO = 0;
 
-  // Create a new series record (single DB row)
-  seriesId = uuidv4();
-  if (seriesSaveEnabled) {
-    postJSONBestEffort(SERIES_START_URL, {
-      series_id: seriesId,
-      version: QXOX_VERSION,
-      mode:
-        typeof token !== "undefined"
-          ? token
-          : "en" +
-            TOURNAMENT_MAX_ROUNDS +
-            (TOURNAMENT_AUTOPLAY_ENABLED ? "auto" : ""),
-      rounds_planned: TOURNAMENT_MAX_ROUNDS,
-    });
+  var startButton = document.getElementById("startBtn");
+  if (startButton) {
+    startButton.style.display = "none";
   }
 
-  setStartButtonHidden();
-  updateTournamentPanel();
-
-  beginRound(tournamentRound);
+  beginTournamentRound(1);
 }
 
+/* Accumulate each finished game's score into the series. */
+var originalEndGameWithScore = endGameWithScore;
+
+endGameWithScore = function (
+  resultKey,
+  resultParams,
+  canonicalResult
+) {
+  // Let the original game display the winner and score first.
+  originalEndGameWithScore(
+    resultKey,
+    resultParams,
+    canonicalResult
+  );
+
+  // Only update tournament state for an active tournament.
+  if (!tournamentStarted || !gameOver || tournamentResultCounted) {
+    return;
+  }
+
+  tournamentResultCounted = true;
+
+  tournamentTotalX += scoreX;
+  tournamentTotalO += scoreO;
+
+  if (tournamentRound < TOURNAMENT_MAX_ROUNDS) {
+    setNextRoundVisible(true);
+
+    updateTournamentPanel("tournament.gameFinished");
+  } else {
+    setNextRoundVisible(false);
+
+    updateTournamentPanel("tournament.tournamentCompleted");
+  }
+};
+
+/* Next-game button */
 if (nextRoundBtn) {
   nextRoundBtn.onclick = function () {
     if (!tournamentStarted) return;
     if (!gameOver) return;
     if (tournamentRound >= TOURNAMENT_MAX_ROUNDS) return;
 
-    tournamentRound++;
-    beginRound(tournamentRound);
+    beginTournamentRound(tournamentRound + 1);
   };
 }
 
-var __orig_endGameWithScore = endGameWithScore;
-endGameWithScore = function (msg) {
-  __orig_endGameWithScore(msg);
 
-  if (!tournamentStarted) return;
-
-  try {
-    tournamentTotalX += scoreX;
-    tournamentTotalO += scoreO;
-
-    // Persist this finished match into the single series row (best-effort, anonymous)
-    try {
-      if (seriesSaveEnabled && seriesId) {
-        var finished = buildFinishedGamePayload(msg);
-        finished = anonymizeFinishedPayload(finished);
-
-        postJSONBestEffort(SERIES_UPDATE_URL, {
-          series_id: seriesId,
-          match_no: tournamentRound,
-          first_player: seriesFirstPlayers[tournamentRound] || "X",
-          ended_by: lastEndedBy,
-          game_json: finished.game, // store game details only
-          meta: {
-            ts: finished.ts,
-            version: finished.version,
-          },
-          // running totals (optional but handy)
-          running_totals: { X: tournamentTotalX, O: tournamentTotalO },
-        });
-      }
-    } catch (e) {}
-  } catch (e) {}
-
-  if (tournamentRound < TOURNAMENT_MAX_ROUNDS) {
-    updateTournamentPanel(
-      "<b>Game finished.</b> To continue, press <b>Go to next game</b>.",
-    );
-    setNextRoundVisible(true);
-  } else {
-    setNextRoundVisible(false);
-    updateTournamentPanel(
-      "<b>Series completed.</b> Reload the page to start with new players.",
-    );
-    // Close series row (best-effort)
-    try {
-      if (seriesSaveEnabled && seriesId) {
-        postJSONBestEffort(SERIES_FINISH_URL, {
-          series_id: seriesId,
-          rounds_completed: TOURNAMENT_MAX_ROUNDS,
-          totals: { X: tournamentTotalX, O: tournamentTotalO },
-        });
-      }
-    } catch (e) {}
-
-    try {
-      gameLocked = true;
-    } catch (e) {}
-  }
-};
-
-(function wrapAutoPlayBtn() {
-  var btn = document.getElementById("dbgAutoPlayBtn");
-  if (!btn) return;
-
-  // Hide autoplay button unless trNauto is used
-  if (!TOURNAMENT_AUTOPLAY_ENABLED) {
-    try {
-      btn.style.display = "none";
-    } catch (e) {}
-    try {
-      var holder0 = document.getElementById("autoPlayHolder");
-      if (holder0) holder0.style.display = "none";
-    } catch (e) {}
-    return;
-  }
-
-  // Visible but inactive before the tournament starts
-  try {
-    btn.style.display = "inline-block";
-  } catch (e) {}
-  try {
-    btn.disabled = true;
-    btn.style.opacity = "0.6";
-  } catch (e) {}
-
-  // Move above the log
-  try {
-    var holder = document.getElementById("autoPlayHolder");
-    if (holder) {
-      holder.style.display = "block";
-      if (btn.parentNode !== holder) holder.appendChild(btn);
-    }
-  } catch (e) {}
-
-  btn.onclick = function () {
-    if (!tournamentStarted) {
-      try {
-        alert(
-          "To start the tournament, first press '" +
-            TOURNAMENT_MAX_ROUNDS +
-            " game series' and enter the player names.",
-        );
-      } catch (e) {}
-      return;
-    }
-    if (gameOver) {
-      try {
-        alert("This game is over. Press 'Go to next game'.");
-      } catch (e) {}
-      return;
-    }
-    if (autoUsedThisRound) {
-      try {
-        alert(
-          "Autoplay has already been used in this round. It will be available again in the next round.",
-        );
-      } catch (e) {}
-      return;
-    }
-
-    autoUsedThisRound = true;
-    try {
-      btn.disabled = true;
-      btn.style.opacity = "0.6";
-    } catch (e) {}
-
-    try {
-      if (typeof dbgAutoPlayToEnd === "function") dbgAutoPlayToEnd();
-    } catch (e) {}
-  };
-})();
-
-// Initial UI: hide status/score until names entered
-try {
-  var s = document.getElementById("status");
-  if (s) s.innerHTML = "";
-} catch (e) {}
-try {
-  var sp = document.getElementById("scorePanel");
-  if (sp) sp.style.display = "none";
-} catch (e) {}
+updateTournamentPanel();

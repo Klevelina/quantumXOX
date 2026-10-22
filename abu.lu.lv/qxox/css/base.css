@@ -5,3 +5,17 @@
 .isHidden {
   display: none;
 }
+
+.languageControl {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 16px;
+  font-size: 14px;
+}
+
+.languageControl select {
+  padding: 6px 10px;
+  font: inherit;
+}
