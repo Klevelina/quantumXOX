@@ -1,25 +1,40 @@
-
-import { sourceStrings } from "./source.js";
+import { languages, BASE_LANGUAGE } from "./source.js";
 import { translations } from "./translations.js";
 
 const LANGUAGE_KEY = "qxox_language";
-const SUPPORTED_LANGUAGES = ["en", "lv", "tr"];
+const LANGUAGE_CODES = languages.map(language => language.code);
+
+function isSupported(language) {
+  return LANGUAGE_CODES.includes(language);
+}
 
 function loadLanguage() {
   try {
     const saved = localStorage.getItem(LANGUAGE_KEY);
-    return SUPPORTED_LANGUAGES.includes(saved) ? saved : "en";
+    return isSupported(saved) ? saved : BASE_LANGUAGE;
   } catch (error) {
-    return "en";
+    return BASE_LANGUAGE;
   }
 }
 
 let currentLanguage = loadLanguage();
 
-function getByPath(object, path) {
-  return path.split(".").reduce((value, key) => {
-    return value?.[key];
-  }, object);
+function getEntry(key) {
+  const entry = key.split(".").reduce((value, part) => value?.[part], translations);
+  return Array.isArray(entry) ? entry : undefined;
+}
+
+// Returns the string for `language`, falling back to the base language.
+function lookup(key, language) {
+  const entry = getEntry(key);
+
+  if (!entry) {
+    console.warn(`Missing translation key: ${key}`);
+    return undefined;
+  }
+
+  const text = entry[LANGUAGE_CODES.indexOf(language)];
+  return typeof text === "string" && text !== "" ? text : entry[0];
 }
 
 function formatText(text, params) {
@@ -29,77 +44,66 @@ function formatText(text, params) {
   return text;
 }
 
+// Sets text content, turning "\n" into <br> without parsing HTML.
+function setText(element, text) {
+  const lines = text.split("\n");
+  element.textContent = lines[0];
+
+  for (const line of lines.slice(1)) {
+    element.append(document.createElement("br"), line);
+  }
+}
+
 export function getLanguage() {
   return currentLanguage;
 }
 
 export function setLanguage(language) {
-  if (!SUPPORTED_LANGUAGES.includes(language)) {
-    language = "en";
-  }
-
-  currentLanguage = language;
+  currentLanguage = isSupported(language) ? language : BASE_LANGUAGE;
 
   try {
-    localStorage.setItem(LANGUAGE_KEY, language);
+    localStorage.setItem(LANGUAGE_KEY, currentLanguage);
   } catch (error) {
     // Language switching still works for this page.
   }
 
-  document.documentElement.lang = language;
-
   applyTranslations();
 
-  document.dispatchEvent(
-    new Event("qxox:languagechange")
-  );
+  document.dispatchEvent(new Event("qxox:languagechange"));
 }
 
 export function t(key, params = {}) {
-  let text;
-
-  if (currentLanguage !== "en") {
-    text = getByPath(translations[currentLanguage], key);
-  }
-
-  if (typeof text !== "string") {
-    text = getByPath(sourceStrings, key);
-  }
-
-  if (typeof text !== "string") {
-    console.warn(`Missing translation key: ${key}`);
-    return key;
-  }
-
-  return formatText(text, params);
+  const text = lookup(key, currentLanguage);
+  return text === undefined ? key : formatText(text, params);
 }
 
-// Always return the original English text for saved game data.
+// Always return the base-language (English) text, for saved game data.
 export function tSource(key, params = {}) {
-  const text = getByPath(sourceStrings, key);
+  const text = lookup(key, BASE_LANGUAGE);
+  return text === undefined ? key : formatText(text, params);
+}
 
-  if (typeof text !== "string") {
-    console.warn(`Missing source translation key: ${key}`);
-    return key;
+function setupLanguageSelect() {
+  const selector = document.getElementById("languageSelect");
+
+  if (!selector) {
+    return;
   }
 
-  return formatText(text, params);
+  // Build the options from source.js so new languages appear automatically.
+  selector.replaceChildren(
+    ...languages.map(({ code, name }) => new Option(name, code))
+  );
+  selector.value = currentLanguage;
+  selector.onchange = () => setLanguage(selector.value);
 }
 
 export function applyTranslations() {
   document.documentElement.lang = currentLanguage;
 
-  const selector = document.getElementById("languageSelect");
-
-  if (selector) {
-    selector.value = currentLanguage;
-    selector.onchange = () => {
-      setLanguage(selector.value);
-    };
-  }
+  setupLanguageSelect();
 
   document.querySelectorAll("[data-i18n]").forEach(element => {
-    const key = element.dataset.i18n;
-    element.textContent = t(key);
+    setText(element, t(element.dataset.i18n));
   });
 }
