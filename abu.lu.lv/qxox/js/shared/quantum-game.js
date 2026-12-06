@@ -1,4 +1,19 @@
-import { applyTranslations } from "../i18n/i18n.js";
+// Shared quantum tic-tac-toe engine used by the quantum and tournament modes.
+//
+// Each mode's main.js calls initGame() and wires its own start button.
+// Modes customise behaviour through the options passed to initGame().
+import { applyTranslations, t, tSource } from "../i18n/i18n.js";
+
+var config = {
+  // Return false to keep the status line empty (e.g. before a tournament starts).
+  isActive: function () {
+    return true;
+  },
+  // Called after a game has ended and the final score is shown.
+  onGameEnd: null,
+  // Called after the UI has been re-translated.
+  onLanguageChange: null,
+};
 
 /* =======================
    Helpers (ES5-safe)
@@ -16,11 +31,15 @@ function sleepStep(fn, delay) {
 /* =======================
    Players
 ======================= */
-var players = {
+export var players = {
   X: { name: "Xio", color: "purple", move: 0 },
   O: { name: "Oni", color: "orange", move: 0 },
 };
-var currentPlayer = "X";
+export function setCurrentPlayer(player) {
+  currentPlayer = player;
+}
+
+export var currentPlayer = "X";
 
 /* =======================
    State
@@ -44,9 +63,9 @@ var END_CHECK_DELAY_MS = 60; // UI paint before end-check (ms)
 var AUTOPLAY_STEP_MS = 250; // debug autoplay step interval (ms)   // ✅ measurement step delay (ms) for debugging   // ✅ requested: 0.5s per measurement step
 var measurementRunning = false;
 
-var gameOver = false;
-var scoreX = 0;
-var scoreO = 0;
+export var gameOver = false;
+export var scoreX = 0;
+export var scoreO = 0;
 var endingCheckRunning = false;
 var finalScoreHtml = "";
 
@@ -98,6 +117,19 @@ function translateMoveHistoryToEnglish(arr) {
   if (!arr || !arr.length) return arr;
   var out = [];
   for (var i = 0; i < arr.length; i++) {
+
+    var entry = arr[i];
+
+    if (entry && typeof entry === "object" && entry.translationKey) {
+      out.push(
+        tSource(
+          entry.translationKey,
+          entry.englishParams || entry.params || {}
+        )
+      );
+      continue;
+    }
+
     var s = String(arr[i]);
     s = s.replace(
       "LOOP tespit edildi (graf bir döngü içeriyor).",
@@ -315,7 +347,7 @@ function sendUnfinishedBestEffort(reason) {
   }
 }
 
-function createMiniBoard() {
+export function createMiniBoard() {
   if (!miniBoardEl) return;
   miniBoardEl.innerHTML = "";
   miniCells = {};
@@ -411,13 +443,13 @@ function renderMiniCell(id) {
   }
 }
 
-function renderMiniBoardAll() {
+export function renderMiniBoardAll() {
   for (var i = 0; i < MINI_ORDER.length; i++) {
     renderMiniCell(MINI_ORDER[i]);
   }
 }
 
-function clearMiniWinHighlights() {
+export function clearMiniWinHighlights() {
   if (!miniCells) return;
   for (var k in miniCells) {
     if (miniCells.hasOwnProperty(k)) miniCells[k].classList.remove("mbWin");
@@ -479,38 +511,93 @@ var positions = generatePositions();
 /* =======================
    UI
 ======================= */
-function updateStatus() {
-  var txt = "Turn: " + players[currentPlayer].name;
+export function updateStatus() {
+  if (!config.isActive()) {
+    var statusElement = document.getElementById("status");
+    if (statusElement) statusElement.textContent = "";
+    return;
+  }
+
+  var txt;
 
   if (gameOver) {
-    txt = "GAME OVER";
+    txt = t("quantum.statusGameOver");
   } else if (endingCheckRunning) {
-    txt = "Evaluating end-game conditions...";
+    txt = t("quantum.statusEvaluating");
   } else {
-    if (gameLocked) txt += " (LOCKED: measurement required)";
-    if (measurementRunning) txt += " (MEASURING...)";
+    txt = t("quantum.statusTurn", {
+      player: players[currentPlayer].name
+    });
+
+    if (gameLocked) {
+      txt += " " + t("quantum.statusLocked");
+    }
+
+    if (measurementRunning) {
+      txt += " " + t("quantum.statusMeasuring");
+    }
   }
 
   document.getElementById("status").innerHTML = txt;
+  // lets the CSS colour the status by whose turn it is
+  document.getElementById("status").setAttribute("data-player", gameOver ? "" : currentPlayer);
 }
-function updateMoveLog() {
-  var html = "<b>Moves:</b><br>";
-  for (var i = 0; i < moveHistory.length; i++) {
-    html += i + 1 + ". " + moveHistory[i] + "<br>";
-  }
-  var logEl = document.getElementById("moveLog");
-  logEl.innerHTML = html;
-  // Final score is shown under the mini board (not inside the scrolling log)
-  if (boardFinalEl) {
-    boardFinalEl.innerHTML = gameOver && finalScoreHtml ? finalScoreHtml : "";
+
+
+function addMoveLog(key, params, englishParams) {
+  params = params || {};
+
+  moveHistory.push({
+    translationKey: key,
+    params: params,
+    englishParams: englishParams || params
+  });
+}
+
+function getMoveLogText(entry) {
+  if (typeof entry === "string") {
+    return entry;
   }
 
-  // Keep the newest entry visible when the log overflows
+  if (entry && entry.translationKey) {
+    return t(entry.translationKey, entry.params || {});
+  }
+
+  return String(entry);
+}
+
+
+export function updateMoveLog() {
+  var logEl = document.getElementById("moveLog");
+  logEl.textContent = "";
+
+  var heading = document.createElement("b");
+  heading.textContent = t("quantum.movesHeading") + ":";
+  logEl.appendChild(heading);
+  logEl.appendChild(document.createElement("br"));
+
+  for (var i = 0; i < moveHistory.length; i++) {
+    logEl.appendChild(
+      document.createTextNode(
+        (i + 1) + ". " + getMoveLogText(moveHistory[i])
+      )
+    );
+    logEl.appendChild(document.createElement("br"));
+  }
+
+  if (boardFinalEl) {
+    boardFinalEl.innerHTML =
+    (gameOver && finalScoreHtml) ? finalScoreHtml : "";
+  }
+
   logEl.scrollTop = logEl.scrollHeight;
 }
 
 function showMeasureButton(show) {
   var btn = document.getElementById("measureBtn");
+
+  if (!btn) return;
+
   btn.style.display = show ? "inline-block" : "none";
   btn.disabled = !show;
 }
@@ -654,7 +741,13 @@ function hasWinningChance(sym) {
   }
   return false;
 }
-function endGameWithScore(msg) {
+function endGameWithScore(resultKey, resultParams, canonicalResult) {
+  showFinalScore(resultKey, resultParams, canonicalResult);
+  if (config.onGameEnd) config.onGameEnd();
+}
+
+function showFinalScore(resultKey, resultParams, canonicalResult) {
+  var msg = t(resultKey, resultParams);
   gameOver = true;
   endingCheckRunning = false;
   // Keep mini board readable: clear any pending (1st-click) selection on both graph and mini board.
@@ -673,23 +766,39 @@ function endGameWithScore(msg) {
   showMeasureButton(false);
 
   finalScoreHtml =
-    "<div style='margin-top:14px; padding:16px; border:3px solid #ffd54a; background:#000; color:#ffd54a; " +
-    "font-size:24px; font-weight:900; text-align:center; line-height:1.3;'>" +
-    msg +
-    "<br>" +
-    "<span style='font-size:24px;'>XIO (X): " +
-    scoreX +
-    " &nbsp;|&nbsp; ONI (O): " +
-    scoreO +
-    "</span>" +
-    "</div>";
+  "<div style='margin-top:14px; padding:16px; border:3px solid #ffd54a; background:#000; color:#ffd54a; " +
+  "font-size:24px; font-weight:900; text-align:center; line-height:1.3;'>" +
+  msg + "<br>" +
+  "<span style='font-size:24px;'>" +
+  t("quantum.scorePlayerX", {
+    player: players.X.name,
+    score: scoreX
+  }) +
+  " &nbsp;|&nbsp; " +
+  t("quantum.scorePlayerO", {
+    player: players.O.name,
+    score: scoreO
+  }) +
+  "</span></div>";
 
   var sp = document.getElementById("scorePanel");
   if (sp) {
     sp.innerHTML = finalScoreHtml;
     sp.style.display = "block";
   }
-  moveHistory.push("🏁 " + msg + " | X=" + scoreX + " / O=" + scoreO);
+  addMoveLog(
+    "quantum.logGameFinished",
+    {
+      result: msg,
+      scoreX: scoreX,
+      scoreO: scoreO
+    },
+    {
+      result: canonicalResult,
+      scoreX: scoreX,
+      scoreO: scoreO
+    }
+  );
   updateMoveLog();
   updateStatus();
 
@@ -699,7 +808,7 @@ function endGameWithScore(msg) {
   try {
     setTimeout(function () {
       try {
-        var payload = buildFinishedGamePayload(msg);
+        var payload = buildFinishedGamePayload(canonicalResult);
         sendFinishedGameBestEffort(payload);
       } catch (e) {
         /* ignore */
@@ -731,17 +840,32 @@ function checkGameEndAfterNoLoops() {
       // Two winners: 2 points each
       scoreX += 2;
       scoreO += 2;
-      endGameWithScore("WINNERS: " + players.X.name + " ve " + players.O.name);
+      endGameWithScore(
+        "quantum.resultWinners",
+        {
+          playerX: players.X.name,
+          playerO: players.O.name
+        },
+        "WINNERS: " + players.X.name + " and " + players.O.name
+      );
       return true;
     } else if (hasX) {
       // Single winner X: 3 points
       scoreX += 3;
-      endGameWithScore("WINNER: " + players.X.name);
+      endGameWithScore(
+        "quantum.resultWinner",
+        { player: players.X.name },
+        "WINNER: " + players.X.name
+      );
       return true;
     } else {
       // Single winner O: 3 points
       scoreO += 3;
-      endGameWithScore("WINNER: " + players.O.name);
+      endGameWithScore(
+        "quantum.resultWinner",
+        { player: players.O.name },
+        "WINNER: " + players.O.name
+      );
       return true;
     }
   }
@@ -755,7 +879,11 @@ function checkGameEndAfterNoLoops() {
     scoreO += 1;
     clearWinningHighlights();
     clearMiniWinHighlights();
-    endGameWithScore("DRAW");
+    endGameWithScore(
+      "quantum.resultDraw",
+      {},
+      "DRAW"
+    );
     return true;
   }
 
@@ -765,7 +893,11 @@ function checkGameEndAfterNoLoops() {
     scoreO += 1;
     clearWinningHighlights();
     clearMiniWinHighlights();
-    endGameWithScore("DRAW");
+    endGameWithScore(
+      "quantum.resultDraw",
+      {},
+      "DRAW"
+    );
     return true;
   }
 
@@ -775,7 +907,10 @@ function checkGameEndAfterNoLoops() {
 /* =======================
    Setup
 ======================= */
-function resetAll() {
+export function resetAll() {
+  gameSessionId++;
+  autoPlayRunning = false;
+
   svg.innerHTML = "";
   winOverlayGroup = null;
   nodes = {};
@@ -827,7 +962,7 @@ function resetAll() {
   resetMiniBoard();
 }
 
-function createNodes() {
+export function createNodes() {
   for (var id in positions) {
     var p = positions[id];
     var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
@@ -842,7 +977,7 @@ function createNodes() {
   }
 }
 
-function startGame() {
+export function startGame() {
   try {
     sendUnfinishedBestEffort("new_game_started");
   } catch (e) {}
@@ -874,15 +1009,11 @@ function handleNodePick(id) {
     var only = getOnlyEmptyNode();
     if (only && id === only) {
       setClassical(id, currentPlayer);
-      moveHistory.push(
-        "⚡ Forced classical move: " +
-          players[currentPlayer].name +
-          " " +
-          id +
-          " = " +
-          currentPlayer +
-          " made",
-      );
+      addMoveLog("quantum.logForcedClassicalMove", {
+        player: players[currentPlayer].name,
+        cell: id,
+        symbol: currentPlayer
+      });
       selectedNodes = [];
       updateMoveLog();
       // After this forced move, check game end immediately.
@@ -947,9 +1078,12 @@ function makeMove() {
   // First real move has happened
   hasMeaningfulMoves = true;
 
-  moveHistory.push(
-    players[currentPlayer].name + " : " + label + " (" + a + " → " + b + ")",
-  );
+  addMoveLog("quantum.logMove", {
+    player: players[currentPlayer].name,
+    label: label,
+    from: a,
+    to: b
+  });
 
   var edgeInfo = drawEdge(a, b, label);
 
@@ -981,7 +1115,7 @@ function makeMove() {
   var cycle = detectAnyCycleGlobal();
   if (cycle && cycle.edgeIds && cycle.edgeIds.length > 0) {
     highlightLoopEdges(cycle.edgeIds);
-    moveHistory.push("⚠ LOOP detected (graph contains a cycle).");
+    addMoveLog("quantum.logLoopDetected");
     updateMoveLog();
 
     gameLocked = true;
@@ -1142,6 +1276,19 @@ function isDiagonalThroughCenter(a, b) {
   return k === "A1-C3" || k === "A3-C1";
 }
 
+
+
+/* =======================
+   Edge drawing
+   outward pairs: 1 outside, 2 inside...
+======================= */
+var OUTWARD_RULES = {
+  "A1-A3": [-1, 0], // outside = left
+  "A1-C1": [0, -1], // outside = up
+  "C1-C3": [1, 0], // outside = right
+  "A3-C3": [0, 1], // outside = down
+};
+
 function quadPoint(p0, p1, p2, t) {
   var u = 1 - t;
   return [
@@ -1163,17 +1310,6 @@ function curveTouchesNode(p0, pc, p2, excludeA, excludeB) {
   }
   return false;
 }
-
-/* =======================
-   Edge drawing
-   outward pairs: 1 outside, 2 inside...
-======================= */
-var OUTWARD_RULES = {
-  "A1-A3": [-1, 0], // outside = left
-  "A1-C1": [0, -1], // outside = up
-  "C1-C3": [1, 0], // outside = right
-  "A3-C3": [0, 1], // outside = down
-};
 
 function drawEdge(a, b, label) {
   var key = canonKey(a, b);
@@ -1257,18 +1393,9 @@ function drawEdge(a, b, label) {
   }
 
   var d =
-    "M " +
-    s1[0] +
-    " " +
-    s1[1] +
-    " Q " +
-    pc[0] +
-    " " +
-    pc[1] +
-    " " +
-    s2[0] +
-    " " +
-    s2[1];
+    "M " + s1[0] + " " + s1[1] +
+    " Q " + pc[0] + " " + pc[1] +
+    " " + s2[0] + " " + s2[1];
 
   var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", d);
@@ -1302,6 +1429,7 @@ function drawEdge(a, b, label) {
 
   return { s1: s1, s2: s2, t1: t1, t2: t2, idx: idx, edgeId: edgeId };
 }
+
 
 /* =======================
    Graph update for loop detection
@@ -1459,8 +1587,7 @@ function highlightLoopEdges(edgeIds) {
   loopEdgeIds = edgeIds.slice(0);
 
   for (var i = 0; i < loopEdgeIds.length; i++) {
-    var id = loopEdgeIds[i];
-    var obj = edgeStore[id];
+    var obj = edgeStore[loopEdgeIds[i]];
     if (obj && obj.pathEl) {
       obj.pathEl.classList.add("loopEdge");
     }
@@ -1469,14 +1596,14 @@ function highlightLoopEdges(edgeIds) {
 
 function clearLoopHighlight() {
   for (var i = 0; i < loopEdgeIds.length; i++) {
-    var id = loopEdgeIds[i];
-    var obj = edgeStore[id];
+    var obj = edgeStore[loopEdgeIds[i]];
     if (obj && obj.pathEl) {
       obj.pathEl.classList.remove("loopEdge");
     }
   }
   loopEdgeIds = [];
 }
+
 
 /* =======================
    Measurement (animated)
@@ -1521,7 +1648,7 @@ function performMeasurementAnimated() {
     var cycle = detectAnyCycleGlobal();
     if (cycle && cycle.edgeIds && cycle.edgeIds.length > 0) {
       highlightLoopEdges(cycle.edgeIds);
-      moveHistory.push("⚠ Another loop remains. Measurement required again.");
+      addMoveLog("quantum.logAnotherLoopRemains");
       updateMoveLog();
 
       gameLocked = true;
@@ -1532,7 +1659,7 @@ function performMeasurementAnimated() {
       return;
     }
 
-    moveHistory.push("✅ No loops remain. Game unlocked.");
+    addMoveLog("quantum.logNoLoopsRemain");
     updateMoveLog();
 
     // Measurement UI should disappear once resolved
@@ -1545,7 +1672,7 @@ function performMeasurementAnimated() {
     setTimeout(function () {
       try {
         // Show a short scoring line in the log so it's visible before the game may end.
-        moveHistory.push("🧮 Scoring...");
+        addMoveLog("quantum.logScoring");
         updateMoveLog();
 
         // Start end-game evaluation at this point (classical nodes + no-winning-chance)
@@ -1566,9 +1693,9 @@ function performMeasurementAnimated() {
         gameLocked = false;
         measurementRunning = false;
         showMeasureButton(false);
-        moveHistory.push(
-          "❌ End-check error: " + (e && e.message ? e.message : e),
-        );
+        addMoveLog("quantum.logEndCheckError", {
+          error: e && e.message ? e.message : e
+        });
         updateMoveLog();
         updateStatus();
       }
@@ -1620,19 +1747,19 @@ function performMeasurementAnimated() {
     // Propagate collapse to u if u not classical
     if (classicalValue[u] === null) {
       setClassical(u, sym2);
-      moveHistory.push("✅ " + u + " collapsed to " + sym2 + " (propagated)");
+      addMoveLog("quantum.logCollapsedPropagated", {
+        cell: u,
+        symbol: sym2
+      });
       updateMoveLog();
 
       // add u to queue
       nodeQueue.push(u);
     } else {
-      moveHistory.push(
-        "ℹ " +
-          u +
-          " is already classical (" +
-          classicalValue[u] +
-          "), propagation skipped",
-      );
+      addMoveLog("quantum.logAlreadyClassical", {
+        cell: u,
+        symbol: classicalValue[u]
+      });
       updateMoveLog();
     }
 
@@ -1664,22 +1791,21 @@ function performMeasurementAnimated() {
     // pick random endpoint
     collapseNode = Math.random() < 0.5 ? edge.a : edge.b;
 
-    moveHistory.push(
-      "🎲 Measurement picks edge: " +
-        edge.label +
-        " (" +
-        edge.a +
-        "–" +
-        edge.b +
-        "), sembol=" +
-        symbol,
-    );
+    addMoveLog("quantum.logMeasurementPicksEdge", {
+      label: edge.label,
+      from: edge.a,
+      to: edge.b,
+      symbol: symbol
+    });
     updateMoveLog();
 
     // Wait 0.5s then do the collapse
     sleepStep(function () {
       setClassical(collapseNode, symbol);
-      moveHistory.push("✅ " + collapseNode + " collapsed to " + symbol);
+      addMoveLog("quantum.logCollapsed", {
+        cell: collapseNode,
+        symbol: symbol
+      });
       updateMoveLog();
 
       // remove chosen edge
@@ -1702,207 +1828,23 @@ document.getElementById("measureBtn").onclick = function () {
 };
 
 /* =======================
-   Edge label midpoint (for drawing)
-======================= */
-function quadPoint(p0, p1, p2, t) {
-  var u = 1 - t;
-  return [
-    u * u * p0[0] + 2 * u * t * p1[0] + t * t * p2[0],
-    u * u * p0[1] + 2 * u * t * p1[1] + t * t * p2[1],
-  ];
-}
-
-/* =======================
-   Edge drawing helpers
-======================= */
-function curveTouchesNode(p0, pc, p2, excludeA, excludeB) {
-  var minDist = R + EDGE_CLEAR_PAD + EDGE_STROKE_WIDTH / 2;
-  for (var id in positions) {
-    if (id === excludeA || id === excludeB) continue;
-    var c = positions[id];
-    for (var i = 0; i <= SAMPLE_STEPS; i++) {
-      var tt = i / SAMPLE_STEPS;
-      var q = quadPoint(p0, pc, p2, tt);
-      if (dist(q, c) < minDist) return true;
-    }
-  }
-  return false;
-}
-
-/* outward pairs: 1 outside, 2 inside... */
-var OUTWARD_RULES = {
-  "A1-A3": [-1, 0],
-  "A1-C1": [0, -1],
-  "C1-C3": [1, 0],
-  "A3-C3": [0, 1],
-};
-
-function drawEdge(a, b, label) {
-  var key = canonKey(a, b);
-  if (!edgesBetween[key]) edgesBetween[key] = 0;
-  edgesBetween[key]++;
-  var idx = edgesBetween[key];
-
-  var aCan = a < b ? a : b;
-  var bCan = a < b ? b : a;
-  var reversed = a !== aCan;
-
-  var pA = positions[aCan];
-  var pB = positions[bCan];
-
-  var v = sub(pB, pA);
-  var n = norm(perp(v));
-
-  var mode = "general";
-  if (OUTWARD_RULES[key]) mode = "outward";
-  else if (isNeighborOrDiag(aCan, bCan)) mode = "neighbor";
-  else if (isDiagonalThroughCenter(aCan, bCan)) mode = "diagCenter";
-
-  if (mode === "outward") {
-    var forced = OUTWARD_RULES[key];
-    if (dot(n, forced) < 0) n = mul(n, -1);
-  }
-
-  var baseCurve = 60;
-  var stepCurve = 22;
-  var side = 1;
-  var mag = baseCurve;
-
-  if (mode === "outward") {
-    var level = Math.ceil(idx / 2);
-    mag = baseCurve + (level - 1) * stepCurve;
-    side = idx % 2 === 1 ? 1 : -1;
-  } else if (mode === "neighbor" || mode === "diagCenter") {
-    var pairLevel = Math.ceil(idx / 2);
-    mag = baseCurve + (pairLevel - 1) * stepCurve;
-    side = idx % 2 === 1 ? 1 : -1;
-  } else {
-    side = idx % 2 === 1 ? 1 : -1;
-    mag = baseCurve + Math.floor((idx - 1) / 2) * stepCurve;
-  }
-
-  var m = mid(pA, pB);
-  var pc = add(m, mul(n, mag * side));
-
-  var uA = norm(sub(pc, pA));
-  var uB = norm(sub(pc, pB));
-  var sA = add(pA, mul(uA, R - 2));
-  var sB = add(pB, mul(uB, R - 2));
-
-  var tries = 0;
-  while (curveTouchesNode(sA, pc, sB, aCan, bCan) && tries < MAX_TRIES) {
-    mag += 12;
-    pc = add(m, mul(n, mag * side));
-    uA = norm(sub(pc, pA));
-    uB = norm(sub(pc, pB));
-    sA = add(pA, mul(uA, R - 2));
-    sB = add(pB, mul(uB, R - 2));
-    tries++;
-  }
-
-  var tA = norm(sub(pc, sA));
-  var tB = norm(sub(sB, pc));
-
-  var s1, s2, t1, t2;
-  if (!reversed) {
-    s1 = sA;
-    s2 = sB;
-    t1 = tA;
-    t2 = tB;
-  } else {
-    s1 = sB;
-    s2 = sA;
-    t1 = mul(tB, -1);
-    t2 = mul(tA, -1);
-  }
-
-  var d =
-    "M " +
-    s1[0] +
-    " " +
-    s1[1] +
-    " Q " +
-    pc[0] +
-    " " +
-    pc[1] +
-    " " +
-    s2[0] +
-    " " +
-    s2[1];
-
-  var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", d);
-  path.setAttribute("fill", "none");
-  path.setAttribute("stroke", players[currentPlayer].color);
-  path.setAttribute("stroke-width", EDGE_STROKE_WIDTH);
-  path.setAttribute("stroke-linecap", "round");
-  svg.insertBefore(path, svg.firstChild);
-
-  var midP = quadPoint(s1, pc, s2, 0.5);
-  var tt = document.createElementNS("http://www.w3.org/2000/svg", "text");
-  tt.setAttribute("x", midP[0]);
-  tt.setAttribute("y", midP[1] - 6);
-  tt.setAttribute("fill", players[currentPlayer].color);
-  tt.setAttribute("class", "edgeLabel");
-  tt.setAttribute("text-anchor", "middle");
-  tt.textContent = label;
-  svg.appendChild(tt);
-
-  var edgeId = key + "#" + idx + "#" + currentPlayer;
-
-  edgeStore[edgeId] = {
-    pathEl: path,
-    labelEl: tt,
-    a: a,
-    b: b,
-    player: currentPlayer,
-    symbol: label.charAt(0),
-    label: label,
-  };
-
-  return { s1: s1, s2: s2, t1: t1, t2: t2, idx: idx, edgeId: edgeId };
-}
-
-/* =======================
-   Highlight / Clear
-======================= */
-function highlightLoopEdges(edgeIds) {
-  clearLoopHighlight();
-  loopEdgeIds = edgeIds.slice(0);
-
-  for (var i = 0; i < loopEdgeIds.length; i++) {
-    var id = loopEdgeIds[i];
-    var obj = edgeStore[id];
-    if (obj && obj.pathEl) {
-      obj.pathEl.classList.add("loopEdge");
-    }
-  }
-}
-function clearLoopHighlight() {
-  for (var i = 0; i < loopEdgeIds.length; i++) {
-    var id = loopEdgeIds[i];
-    var obj = edgeStore[id];
-    if (obj && obj.pathEl) {
-      obj.pathEl.classList.remove("loopEdge");
-    }
-  }
-  loopEdgeIds = [];
-}
-
-/* =======================
    INIT
 ======================= */
-createMiniBoard();
-document.getElementById("startBtn").onclick = startGame;
-// Auto-start on page load (NEW GAME)
-setTimeout(function () {
-  try {
-    document.getElementById("startBtn").click();
-  } catch (e) {}
-}, 0);
-wireDebugButtons();
-updateMoveLog();
-updateStatus();
+export function initGame(options) {
+  Object.assign(config, options);
+
+  applyTranslations();
+  createMiniBoard();
+  wireDebugButtons();
+  updateMoveLog();
+  updateStatus();
+
+  document.addEventListener("qxox:languagechange", function () {
+    updateStatus();
+    updateMoveLog();
+    if (config.onLanguageChange) config.onLanguageChange();
+  });
+}
 
 /* =======================
    Debug helpers
@@ -1925,6 +1867,8 @@ function pickTwoRandomAvailable() {
 }
 
 function simulateMove(a, b, done) {
+  var runId = gameSessionId;
+
   // Perform exactly like a human: pick first node, then second node.
   if (gameOver) {
     if (done) done(false);
@@ -1948,8 +1892,11 @@ function simulateMove(a, b, done) {
   }
 
   handleNodePick(a);
-  setTimeout(function () {
+  setTimeout(function() {
+    if (runId !== gameSessionId) return;
+
     handleNodePick(b);
+
     if (done) done(true);
   }, AUTOPLAY_STEP_MS);
 }
@@ -2007,14 +1954,16 @@ function dbgFiveRandomMoves() {
 }
 
 var autoPlayRunning = false;
+var gameSessionId = 0;
 var autoPlayUsedThisGame = false;
 function dbgAutoPlayToEnd() {
   if (autoPlayRunning) return;
+
   autoPlayRunning = true;
+  var runId = gameSessionId;
 
   function tick() {
-    if (gameOver) {
-      autoPlayRunning = false;
+    if (runId !== gameSessionId || !autoPlayRunning) {
       return;
     }
 
@@ -2037,6 +1986,7 @@ function dbgAutoPlayToEnd() {
     }
 
     simulateMove(pair[0], pair[1], function () {
+      var runId = gameSessionId;
       setTimeout(tick, AUTOPLAY_STEP_MS);
     });
   }
@@ -2080,16 +2030,8 @@ function dbgSetupEightClassicOneEmpty() {
     loopB = starTargets[Math.floor(Math.random() * starTargets.length)];
   }
 
-  moveHistory.push(
-    "🧪 Debug setup: leaving one empty cell = " + lastEmpty + ".",
-  );
-  moveHistory.push(
-    "🧪 Setting up a 7-edge star from B2, then adding a loop edge: " +
-      loopA +
-      "–" +
-      loopB +
-      ".",
-  );
+  addMoveLog("quantum.debugSetupEmptyCell", { cell: lastEmpty });
+  addMoveLog("quantum.debugSetupStarLoop", { from: loopA, to: loopB });
   updateMoveLog();
 
   var phase = 0; // 0 build star, 1 add loop edge, 2 wait for measurement/collapse to finish
@@ -2099,6 +2041,7 @@ function dbgSetupEightClassicOneEmpty() {
     if (gameOver) return;
 
     // If measurement is available, press it (human-like)
+    var measureBtn = document.getElementById("measureBtn");
     if (gameLocked && measureBtn && measureBtn.style.display !== "none") {
       pressMeasurementButton();
       setTimeout(step, AUTOPLAY_STEP_MS);
@@ -2134,11 +2077,9 @@ function dbgSetupEightClassicOneEmpty() {
     if (phase === 1) {
       if (classicalValue[loopA] !== null || classicalValue[loopB] !== null) {
         // if classical already, just stop; user can still test last move logic
-        moveHistory.push(
-          "🧪 Loop edge skipped (endpoints already classical). Click the empty cell: " +
-            lastEmpty +
-            ".",
-        );
+        addMoveLog("quantum.debugLoopEdgeSkipped", {
+          cell: lastEmpty
+        });
         updateMoveLog();
         return;
       }
@@ -2153,11 +2094,9 @@ function dbgSetupEightClassicOneEmpty() {
     // We stop once the game is unlocked again so the user can play the last move.
     if (phase === 2) {
       if (!gameLocked) {
-        moveHistory.push(
-          "🧪 Debug setup complete. If the game is still active, click the last empty cell: " +
-            lastEmpty +
-            ".",
-        );
+        addMoveLog("quantum.debugSetupComplete", {
+          cell: lastEmpty
+        });
         updateMoveLog();
         return;
       }
@@ -2193,9 +2132,3 @@ try {
     } catch (e) {}
   });
 } catch (e) {}
-
-
-applyTranslations();
-createMiniBoard();
-newGame();
-wireDebugButtons();
