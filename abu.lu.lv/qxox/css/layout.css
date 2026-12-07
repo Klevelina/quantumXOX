@@ -1,0 +1,187 @@
+/* =======================
+   Shared page layout for every game mode
+
+   [ controls + log ] [ main board ] [ mini board ]
+
+   The mini board column is only used by the quantum modes
+   (.gameLayout.withMiniBoard).
+======================= */
+.gameLayout {
+  display: grid;
+  grid-template-columns: 380px auto;
+  justify-content: center;
+  align-items: start;
+  column-gap: 56px;
+  row-gap: 24px;
+  margin: 0 auto;
+}
+.gameLayout.withMiniBoard {
+  grid-template-columns: 340px auto 220px;
+  column-gap: 40px;
+}
+
+/* Left column: everything stacked and centred, like the classic page */
+.controlsLog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  text-align: center;
+}
+.controlsLog > h2 {
+  margin: 0;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+.controlsLog > .players {
+  margin: -6px 0 0;
+  color: #bbb;
+}
+.controlsLog > #credits {
+  text-align: center;
+}
+.controlsLog > #status {
+  margin: 4px 0;
+}
+/* Full-width blocks in the left column */
+.controlsLog > #moveLog,
+.controlsLog > #scorePanel,
+.controlsLog > #tournamentPanel,
+.controlsLog > #dataNote,
+.controlsLog > #credits,
+.controlsLog > #rightPanel {
+  align-self: stretch;
+  box-sizing: border-box;
+}
+.controlsLog > #dataNote {
+  margin-top: 4px;
+}
+
+.buttonRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+
+/* Main board */
+.boardArea {
+  display: flex;
+  justify-content: center;
+}
+.boardArea > #board {
+  display: block;
+  width: 600px;
+  height: 600px;
+}
+
+/* Small mini board to the right of the main board */
+.miniBoardArea {
+  width: 220px;
+}
+
+/* =======================
+   Narrower screens
+======================= */
+@media (max-width: 1300px) {
+  .gameLayout.withMiniBoard {
+    grid-template-columns: 300px auto 200px;
+    column-gap: 28px;
+  }
+  .boardArea > #board {
+    width: 520px;
+    height: 520px;
+  }
+  .miniBoardArea {
+    width: 200px;
+  }
+}
+
+/* Single column: title + status first, then the board(s), then the log.
+   The left column is "unwrapped" (display: contents) so its children can
+   be reordered around the boards. */
+@media (max-width: 1100px) {
+  .gameLayout,
+  .gameLayout.withMiniBoard {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    max-width: 600px;
+  }
+  .controlsLog {
+    display: contents;
+  }
+  .controlsLog > * {
+    order: 1;
+  }
+  .boardArea {
+    order: 2;
+    width: 100%;
+    margin: 8px 0;
+  }
+  .miniBoardArea {
+    order: 3;
+  }
+  .controlsLog > #tournamentPanel,
+  .controlsLog > #moveLog,
+  .controlsLog > #dbgAutoPlayBtn {
+    order: 4;
+  }
+  .controlsLog > #dataNote,
+  .controlsLog > #credits {
+    order: 5;
+  }
+  .controlsLog > #rightPanel {
+    order: 6;
+  }
+  .controlsLog > #moveLog,
+  .controlsLog > #scorePanel,
+  .controlsLog > #tournamentPanel,
+  .controlsLog > #dataNote,
+  .controlsLog > #credits,
+  .controlsLog > #rightPanel {
+    align-self: center;
+    width: 100%;
+    max-width: 420px;
+  }
+  .boardArea > #board {
+    width: 100%;
+    max-width: 600px;
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .miniBoardArea {
+    width: 240px;
+  }
+  .boardArea > .miniBoard {
+    max-width: 100%;
+  }
+}
+
+/* Phones in landscape: keep the whole board visible on screen */
+@media (max-width: 1100px) and (orientation: landscape) and (max-height: 600px) {
+  .boardArea > #board {
+    max-width: 88vh;
+  }
+  .boardArea > .miniBoard {
+    width: min(380px, 88vh);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  /* board text is in board units; enlarge it as the board shrinks */
+  .edgeLabel {
+    font-size: 30px;
+  }
+  .nodeMark {
+    font-size: 28px;
+  }
+}
+
+@media (max-width: 400px) {
+  .controlsLog > h2 {
+    font-size: 24px;
+  }
+}

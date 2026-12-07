@@ -52,9 +52,14 @@ button {
   }
 }
 @media (max-width: 700px) {
+  /* stay square while shrinking to fit narrow phones */
   .miniBoard {
-    width: 380px;
-    height: 380px;
+    width: min(380px, 100%);
+    height: auto;
+    aspect-ratio: 1;
+  }
+  .mbBig {
+    font-size: 56px;
   }
   button {
     font-size: 16px;
@@ -75,8 +80,11 @@ button {
   user-select: none;
   position: relative;
 }
-.mbCell:hover {
-  border-color: #aaa;
+/* hover only where a pointer can hover (not sticky after taps) */
+@media (hover: hover) {
+  .mbCell:hover {
+    border-color: #aaa;
+  }
 }
 .mbCell.disabled {
   opacity: 0.88;
@@ -119,33 +127,6 @@ button {
 
 .players {
   color: #bbb;
-  margin-top: -8px;
-  margin-bottom: 10px;
-}
-.classicTable {
-  width: 100%;
-  border-collapse: collapse;
-}
-.tableAlignmentInner {
-  width: 50px;
-}
-.tableAlignmentOuter {
-  width: 100px;
-}
-.controlsLog {
-  vertical-align: top;
-  width: 400px;
-  text-align: middle;
-}
-.boardAndScore {
-  vertical-align: top;
-  text-align: center;
-  width: 600px;
-}
-.boardAlignment {
-  vertical-align: top;
-  text-align: center;
-  width: 600px;
 }
 
 #dataNote {
@@ -352,8 +333,11 @@ button:hover {
     border-color 0.15s ease,
     background 0.15s ease;
 }
-.mbCell:hover {
-  border-color: #777;
+/* hover only where a pointer can hover (not sticky after taps) */
+@media (hover: hover) {
+  .mbCell:hover {
+    border-color: #777;
+  }
 }
 .mbCell.hasClassic:has(.mbBig[style*="purple"]) {
   background: var(--x-soft);
@@ -374,4 +358,11 @@ button:hover {
 .mbWin {
   background: #0f2b16 !important;
   border-color: var(--win) !important;
+}
+
+/* phones: same page padding as the quantum pages */
+@media (max-width: 640px) {
+  body {
+    padding: 16px;
+  }
 }

@@ -65,6 +65,7 @@ h1::before {
   border: 2px solid var(--line);
   border-radius: var(--radius);
   padding: 22px;
+  grid-column-start: 2;
 }
 .card h2 {
   margin: 0;
@@ -140,5 +141,17 @@ a:focus-visible {
   }
   .grid {
     grid-template-columns: 1fr;
+  }
+  /* single column: the card must not stay pinned to column 2 */
+  .card {
+    grid-column-start: auto;
+  }
+}
+@media (max-width: 480px) {
+  body {
+    padding: 16px;
+  }
+  h1 {
+    font-size: 28px;
   }
 }

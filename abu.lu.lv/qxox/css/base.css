@@ -16,6 +16,92 @@
 }
 
 .languageControl select {
+  min-height: 40px;
   padding: 6px 10px;
   font: inherit;
+}
+
+/* =======================
+   Top bar on game pages: back to menu (left), language (right)
+======================= */
+.topBar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin: 10px 16px;
+}
+.topBar .languageControl {
+  margin: 0;
+}
+
+.backLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  box-sizing: border-box;
+  padding: 0 16px;
+  border: 2px solid #555;
+  border-radius: 999px;
+  background: #1b1b1b;
+  color: #eee;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.15s ease;
+}
+/* Arrow added here so the translated text stays plain */
+.backLink::before {
+  content: "←";
+  font-size: 16px;
+  line-height: 1;
+}
+.backLink:focus-visible {
+  outline: 3px solid #ffd54a;
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .backLink:hover {
+    border-color: #888;
+  }
+}
+
+/* =======================
+   Touch devices
+======================= */
+
+/* Keep phones from enlarging text on their own (e.g. in landscape) */
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+/* Tapping quickly (e.g. two board nodes in a row) must not trigger
+   double-tap zoom, and taps should not flash a grey highlight box. */
+button,
+a,
+select,
+#board,
+.mbCell {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+@media (max-width: 480px) {
+  .languageControl,
+  .topBar {
+    margin: 0 0 8px;
+  }
+  /* Not enough room for the label next to the back link; the select
+     already shows language names, and the label stays for screen readers. */
+  .topBar .languageControl label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
 }
