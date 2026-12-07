@@ -1,9 +1,9 @@
 import { applyTranslations, t } from "../i18n/i18n.js";
 
-/* Classic Tic-Tac-Toe (XOX) — Xio (X) vs Oni (O) */
+/* Classic Tic-Tac-Toe (XOX) — X vs O */
 
-var X_NAME = "Xio";
-var O_NAME = "Oni";
+var X_NAME = "X";
+var O_NAME = "O";
 var X_COLOR = "purple";
 var O_COLOR = "orange";
 
@@ -39,12 +39,28 @@ var scoreDEl = document.getElementById("scoreD");
 
 var miniCells = {};
 
-function logLine(message) {
-  const line = document.createElement("div");
-  line.textContent = message;
+// Log entries keep their translation key, so the whole log can be
+// re-rendered in another language when the language changes.
+var logEntries = [];
 
-  logEl.appendChild(line);
+function logLine(key, params) {
+  logEntries.push({ key: key, params: params || {} });
+  renderMoveLog();
+}
+
+function renderMoveLog() {
+  logEl.textContent = "";
+  for (var i = 0; i < logEntries.length; i++) {
+    var line = document.createElement("div");
+    line.textContent = t(logEntries[i].key, logEntries[i].params);
+    logEl.appendChild(line);
+  }
   logEl.scrollTop = logEl.scrollHeight;
+}
+
+function setScoreLabels() {
+  document.getElementById("scoreXLabel").textContent = t("classic.scorePlayerWins", { player: X_NAME });
+  document.getElementById("scoreOLabel").textContent = t("classic.scorePlayerWins", { player: O_NAME });
 }
 
 function currentName() {
@@ -147,11 +163,11 @@ function onCellClick(id) {
   game.board[id] = game.current;
   game.moveNo++;
 
-  logLine(t("classic.move", {
+  logLine("classic.move", {
     number: game.moveNo,
     player: currentName(),
     cell: id
-  }));
+  });
 
   var res = checkWinner();
   if (res) {
@@ -160,15 +176,15 @@ function onCellClick(id) {
     if (res.winner === "X") {
       game.scoreX++;
       applyWinHighlights(res.line);
-      logLine(t("classic.winner", { player: X_NAME }));
+      logLine("classic.winner", { player: X_NAME });
     } else if (res.winner === "O") {
       game.scoreO++;
       applyWinHighlights(res.line);
-      logLine(t("classic.winner", { player: O_NAME }));
+      logLine("classic.winner", { player: O_NAME });
     } else {
       game.scoreD++;
       clearWinHighlights();
-      logLine(t("classic.draw"));
+      logLine("classic.draw");
     }
 
     renderAll();
@@ -198,8 +214,8 @@ function createMiniBoard() {
 function newGame() {
   clearWinHighlights();
   resetBoardState();
-  logEl.innerHTML = "";
-  logLine(t("classic.newGameStarted"));
+  logEntries = [];
+  logLine("classic.newGameStarted");
   renderAll();
 }
 
@@ -207,7 +223,7 @@ function resetScore() {
   game.scoreX = 0;
   game.scoreO = 0;
   game.scoreD = 0;
-  logLine(t("classic.scoreReset"));
+  logLine("classic.scoreReset");
   renderAll();
 }
 
@@ -216,19 +232,13 @@ document.getElementById("resetScoreBtn").onclick = resetScore;
 
 applyTranslations();
 
-document.getElementById("scoreXLabel").textContent = t("classic.scorePlayerWins", { player: X_NAME });
-
-document.getElementById("scoreOLabel").textContent = t("classic.scorePlayerWins", { player: O_NAME });
+setScoreLabels();
 
 createMiniBoard();
 newGame();
 
 document.addEventListener("qxox:languagechange", function () {
-  if (typeof setStatus === "function") {
-    setStatus();
-  }
-
-  if (typeof updateMoveLog === "function") {
-    updateMoveLog();
-  }
+  setStatus();
+  setScoreLabels();
+  renderMoveLog();
 });
