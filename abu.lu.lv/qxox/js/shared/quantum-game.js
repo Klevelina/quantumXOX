@@ -18,6 +18,15 @@ var config = {
 /* =======================
    Helpers (ES5-safe)
 ======================= */
+function escapeHtml(text) {
+  return String(text)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function hypot2(dx, dy) {
   return Math.sqrt(dx * dx + dy * dy);
 }
@@ -117,15 +126,14 @@ function translateMoveHistoryToEnglish(arr) {
   if (!arr || !arr.length) return arr;
   var out = [];
   for (var i = 0; i < arr.length; i++) {
-
     var entry = arr[i];
 
     if (entry && typeof entry === "object" && entry.translationKey) {
       out.push(
         tSource(
           entry.translationKey,
-          entry.englishParams || entry.params || {}
-        )
+          entry.englishParams || entry.params || {},
+        ),
       );
       continue;
     }
@@ -248,18 +256,7 @@ var pairEdges = {}; // canonPair -> [edgeId,...]
 var svg = document.getElementById("board");
 
 var miniBoardEl = document.getElementById("miniBoard");
-var boardUnderEl = document.getElementById("boardUnder");
 var boardFinalEl = document.getElementById("boardFinal");
-
-// Move turn/status + measurement button under the mini board (keep IDs, just relocate)
-(function relocateStatusAndMeasure() {
-  var st = document.getElementById("status");
-  var mb = document.getElementById("measureBtn");
-  if (boardUnderEl) {
-    if (st) boardUnderEl.appendChild(st);
-    if (mb) boardUnderEl.appendChild(mb);
-  }
-})();
 var miniCells = {}; // id -> div
 
 var MINI_ORDER = ["A1", "B1", "C1", "A2", "B2", "C2", "A3", "B3", "C3"];
@@ -526,7 +523,7 @@ export function updateStatus() {
     txt = t("quantum.statusEvaluating");
   } else {
     txt = t("quantum.statusTurn", {
-      player: players[currentPlayer].name
+      player: players[currentPlayer].name,
     });
 
     if (gameLocked) {
@@ -540,9 +537,10 @@ export function updateStatus() {
 
   document.getElementById("status").innerHTML = txt;
   // lets the CSS colour the status by whose turn it is
-  document.getElementById("status").setAttribute("data-player", gameOver ? "" : currentPlayer);
+  document
+    .getElementById("status")
+    .setAttribute("data-player", gameOver ? "" : currentPlayer);
 }
-
 
 function addMoveLog(key, params, englishParams) {
   params = params || {};
@@ -550,7 +548,7 @@ function addMoveLog(key, params, englishParams) {
   moveHistory.push({
     translationKey: key,
     params: params,
-    englishParams: englishParams || params
+    englishParams: englishParams || params,
   });
 }
 
@@ -566,7 +564,6 @@ function getMoveLogText(entry) {
   return String(entry);
 }
 
-
 export function updateMoveLog() {
   var logEl = document.getElementById("moveLog");
   logEl.textContent = "";
@@ -578,16 +575,13 @@ export function updateMoveLog() {
 
   for (var i = 0; i < moveHistory.length; i++) {
     logEl.appendChild(
-      document.createTextNode(
-        (i + 1) + ". " + getMoveLogText(moveHistory[i])
-      )
+      document.createTextNode(i + 1 + ". " + getMoveLogText(moveHistory[i])),
     );
     logEl.appendChild(document.createElement("br"));
   }
 
   if (boardFinalEl) {
-    boardFinalEl.innerHTML =
-    (gameOver && finalScoreHtml) ? finalScoreHtml : "";
+    boardFinalEl.innerHTML = gameOver && finalScoreHtml ? finalScoreHtml : "";
   }
 
   logEl.scrollTop = logEl.scrollHeight;
@@ -766,20 +760,24 @@ function showFinalScore(resultKey, resultParams, canonicalResult) {
   showMeasureButton(false);
 
   finalScoreHtml =
-  "<div style='margin-top:14px; padding:16px; border:3px solid #ffd54a; background:#000; color:#ffd54a; " +
-  "font-size:24px; font-weight:900; text-align:center; line-height:1.3;'>" +
-  msg + "<br>" +
-  "<span style='font-size:24px;'>" +
-  t("quantum.scorePlayerX", {
-    player: players.X.name,
-    score: scoreX
-  }) +
-  " &nbsp;|&nbsp; " +
-  t("quantum.scorePlayerO", {
-    player: players.O.name,
-    score: scoreO
-  }) +
-  "</span></div>";
+    "<div class='finalResult'>" +
+    escapeHtml(msg) +
+    "</div>" +
+    "<div class='finalPoints'>" +
+    escapeHtml(
+      t("quantum.scorePlayerX", {
+        player: players.X.name,
+        score: scoreX,
+      }),
+    ) +
+    " &nbsp;|&nbsp; " +
+    escapeHtml(
+      t("quantum.scorePlayerO", {
+        player: players.O.name,
+        score: scoreO,
+      }),
+    ) +
+    "</div>";
 
   var sp = document.getElementById("scorePanel");
   if (sp) {
@@ -791,19 +789,17 @@ function showFinalScore(resultKey, resultParams, canonicalResult) {
     {
       result: msg,
       scoreX: scoreX,
-      scoreO: scoreO
+      scoreO: scoreO,
     },
     {
       result: canonicalResult,
       scoreX: scoreX,
-      scoreO: scoreO
-    }
+      scoreO: scoreO,
+    },
   );
   updateMoveLog();
   updateStatus();
 
-  // Best-effort save (never blocks gameplay)
-  // Decide who ended the game at GAME OVER time
   lastEndedBy = autoPlayRunning ? "autoplay" : "human";
   try {
     setTimeout(function () {
@@ -844,9 +840,9 @@ function checkGameEndAfterNoLoops() {
         "quantum.resultWinners",
         {
           playerX: players.X.name,
-          playerO: players.O.name
+          playerO: players.O.name,
         },
-        "WINNERS: " + players.X.name + " and " + players.O.name
+        "WINNERS: " + players.X.name + " and " + players.O.name,
       );
       return true;
     } else if (hasX) {
@@ -855,7 +851,7 @@ function checkGameEndAfterNoLoops() {
       endGameWithScore(
         "quantum.resultWinner",
         { player: players.X.name },
-        "WINNER: " + players.X.name
+        "WINNER: " + players.X.name,
       );
       return true;
     } else {
@@ -864,7 +860,7 @@ function checkGameEndAfterNoLoops() {
       endGameWithScore(
         "quantum.resultWinner",
         { player: players.O.name },
-        "WINNER: " + players.O.name
+        "WINNER: " + players.O.name,
       );
       return true;
     }
@@ -879,11 +875,7 @@ function checkGameEndAfterNoLoops() {
     scoreO += 1;
     clearWinningHighlights();
     clearMiniWinHighlights();
-    endGameWithScore(
-      "quantum.resultDraw",
-      {},
-      "DRAW"
-    );
+    endGameWithScore("quantum.resultDraw", {}, "DRAW");
     return true;
   }
 
@@ -893,11 +885,7 @@ function checkGameEndAfterNoLoops() {
     scoreO += 1;
     clearWinningHighlights();
     clearMiniWinHighlights();
-    endGameWithScore(
-      "quantum.resultDraw",
-      {},
-      "DRAW"
-    );
+    endGameWithScore("quantum.resultDraw", {}, "DRAW");
     return true;
   }
 
@@ -1012,7 +1000,7 @@ function handleNodePick(id) {
       addMoveLog("quantum.logForcedClassicalMove", {
         player: players[currentPlayer].name,
         cell: id,
-        symbol: currentPlayer
+        symbol: currentPlayer,
       });
       selectedNodes = [];
       updateMoveLog();
@@ -1082,7 +1070,7 @@ function makeMove() {
     player: players[currentPlayer].name,
     label: label,
     from: a,
-    to: b
+    to: b,
   });
 
   var edgeInfo = drawEdge(a, b, label);
@@ -1276,8 +1264,6 @@ function isDiagonalThroughCenter(a, b) {
   return k === "A1-C3" || k === "A3-C1";
 }
 
-
-
 /* =======================
    Edge drawing
    outward pairs: 1 outside, 2 inside...
@@ -1393,9 +1379,18 @@ function drawEdge(a, b, label) {
   }
 
   var d =
-    "M " + s1[0] + " " + s1[1] +
-    " Q " + pc[0] + " " + pc[1] +
-    " " + s2[0] + " " + s2[1];
+    "M " +
+    s1[0] +
+    " " +
+    s1[1] +
+    " Q " +
+    pc[0] +
+    " " +
+    pc[1] +
+    " " +
+    s2[0] +
+    " " +
+    s2[1];
 
   var path = document.createElementNS("http://www.w3.org/2000/svg", "path");
   path.setAttribute("d", d);
@@ -1429,7 +1424,6 @@ function drawEdge(a, b, label) {
 
   return { s1: s1, s2: s2, t1: t1, t2: t2, idx: idx, edgeId: edgeId };
 }
-
 
 /* =======================
    Graph update for loop detection
@@ -1604,7 +1598,6 @@ function clearLoopHighlight() {
   loopEdgeIds = [];
 }
 
-
 /* =======================
    Measurement (animated)
    - 0.5s per step
@@ -1694,7 +1687,7 @@ function performMeasurementAnimated() {
         measurementRunning = false;
         showMeasureButton(false);
         addMoveLog("quantum.logEndCheckError", {
-          error: e && e.message ? e.message : e
+          error: e && e.message ? e.message : e,
         });
         updateMoveLog();
         updateStatus();
@@ -1749,7 +1742,7 @@ function performMeasurementAnimated() {
       setClassical(u, sym2);
       addMoveLog("quantum.logCollapsedPropagated", {
         cell: u,
-        symbol: sym2
+        symbol: sym2,
       });
       updateMoveLog();
 
@@ -1758,7 +1751,7 @@ function performMeasurementAnimated() {
     } else {
       addMoveLog("quantum.logAlreadyClassical", {
         cell: u,
-        symbol: classicalValue[u]
+        symbol: classicalValue[u],
       });
       updateMoveLog();
     }
@@ -1795,7 +1788,7 @@ function performMeasurementAnimated() {
       label: edge.label,
       from: edge.a,
       to: edge.b,
-      symbol: symbol
+      symbol: symbol,
     });
     updateMoveLog();
 
@@ -1804,7 +1797,7 @@ function performMeasurementAnimated() {
       setClassical(collapseNode, symbol);
       addMoveLog("quantum.logCollapsed", {
         cell: collapseNode,
-        symbol: symbol
+        symbol: symbol,
       });
       updateMoveLog();
 
@@ -1892,7 +1885,7 @@ function simulateMove(a, b, done) {
   }
 
   handleNodePick(a);
-  setTimeout(function() {
+  setTimeout(function () {
     if (runId !== gameSessionId) return;
 
     handleNodePick(b);
@@ -2078,7 +2071,7 @@ function dbgSetupEightClassicOneEmpty() {
       if (classicalValue[loopA] !== null || classicalValue[loopB] !== null) {
         // if classical already, just stop; user can still test last move logic
         addMoveLog("quantum.debugLoopEdgeSkipped", {
-          cell: lastEmpty
+          cell: lastEmpty,
         });
         updateMoveLog();
         return;
@@ -2095,7 +2088,7 @@ function dbgSetupEightClassicOneEmpty() {
     if (phase === 2) {
       if (!gameLocked) {
         addMoveLog("quantum.debugSetupComplete", {
-          cell: lastEmpty
+          cell: lastEmpty,
         });
         updateMoveLog();
         return;

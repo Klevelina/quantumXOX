@@ -1,9 +1,10 @@
-/* header: next-round button sits next to the start button */
+/* =======================
+   Tournament-only elements
+======================= */
+
+/* "Go to next game" takes the place of the start button once the
+   tournament is running, so it uses the same primary style. */
 #nextRoundBtn {
-  grid-column: 3;
-  grid-row: 1;
-  justify-self: end;
-  align-self: center;
   background: var(--accent);
   border-color: var(--accent);
   color: #111;
@@ -12,43 +13,23 @@
   background: #ffe07a;
   border-color: #ffe07a;
 }
-#nextRoundBtn {
-  margin-left: 0 !important;
-}
 
-/* series score panel (left column) */
+/* Series score panel (left column) */
 #tournamentPanel {
-  grid-column: 1;
-  grid-row: 2 / 4;
-  align-self: start;
-}
-/* autoplay sits under the series panel in tournament mode */
-#autoPlayHolder,
-#dbgAutoPlayBtn {
-  grid-row: 4;
-}
-/* !important: some language versions set these inline on the element */
-#tournamentPanel {
-  margin: 0 !important;
-  padding: 16px 18px !important;
-  border: 2px solid var(--line) !important;
+  padding: 14px 16px;
+  border: 2px solid var(--line);
   border-radius: var(--radius);
-  background: var(--panel) !important;
-  display: none;
-  text-align: left !important;
+  background: var(--panel);
+  text-align: left;
   font-size: 14px;
   line-height: 1.7;
 }
-#tournamentPanel > b:first-child {
+#tournamentPanel > strong:first-child {
   font-family: var(--font-display);
   font-size: 16px;
 }
 #tournamentPanel hr {
-  border-top-color: var(--line) !important;
-  margin: 10px 0 !important;
-}
-
-#autoPlayHolder {
-  margin: 0 !important;
-  text-align: left !important;
+  border: none;
+  border-top: 1px solid var(--line);
+  margin: 10px 0;
 }

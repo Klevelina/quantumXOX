@@ -7,87 +7,80 @@
 
     <link rel="stylesheet" href="css/classic.css" />
     <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
   </head>
   <body>
-    <div class="languageControl">
-      <label for="languageSelect" data-i18n="common.language"> Language </label>
-      <select id="languageSelect"></select>
+    <div class="topBar">
+      <a class="backLink" href="index.html" data-i18n="common.returnMenu">
+        Return to menu
+      </a>
+
+      <div class="languageControl">
+        <label for="languageSelect" data-i18n="common.language">Language</label>
+        <select id="languageSelect"></select>
+      </div>
     </div>
 
-    <table class="classicTable">
-      <tr>
-        <td class="tableAlignmentInner">&nbsp;</td>
+    <main class="gameLayout">
+      <section class="controlsLog">
+        <h2 data-i18n="classic.title">Classic Tic-Tac-Toe</h2>
 
-        <td class="controlsLog">
-          <h2 data-i18n="classic.title">Classic Tic-Tac-Toe</h2>
+        <div class="players">
+          <span data-i18n="classic.playersLabel">Players:</span>
+          <b style="color: purple">Xio</b>
+          <span data-i18n="common.vs">vs</span>
+          <b style="color: orange">Oni</b>
+        </div>
 
-          <div
-            class="players"
-            style="color: #bbb; margin-top: -8px; margin-bottom: 10px"
-          >
-            <span data-i18n="classic.playersLabel">Players:</span>
-            <b style="color: purple">Xio</b>
-            <span data-i18n="common.vs">vs</span>
-            <b style="color: orange">Oni</b>
-          </div>
+        <button id="startBtn" data-i18n="common.newGame">New Game</button>
 
-          <button id="startBtn" data-i18n="common.newGame">New Game</button>
+        <div id="status"></div>
+        <div id="moveLog"></div>
 
-          <div id="status"></div>
-          <div id="moveLog"></div>
+        <div id="dataNote" data-i18n="classic.dataNote">
+          This page presents the classic Tic-Tac-Toe (XOX) game. It does not
+          send data to the server; the entire game runs in the browser.
+        </div>
 
-          <div id="dataNote" data-i18n="classic.dataNote">
-            This page presents the classic Tic-Tac-Toe (XOX) game. It does not
-            send data to the server; the entire game runs in the browser.
-          </div>
+        <div id="credits" data-i18n="common.credit">
+          © 2026 Abuzer Yakaryılmaz (University of Latvia; Latvian Quantum
+          Initiative) AI-assisted development: ChatGPT (OpenAI).
+        </div>
 
-          <div id="credits" data-i18n="common.credit">
-            © 2026 Abuzer Yakaryılmaz (University of Latvia; Latvian Quantum
-            Initiative) AI-assisted development: ChatGPT (OpenAI).
-          </div>
-
-          <div id="rightPanel" class="invisible">
-            <div class="scoreArea">
-              <div class="scoreRow">
-                <div class="scoreBox">
-                  <div class="lbl" id="scoreXLabel">Xio Won</div>
-                  <div class="val" id="scoreX">0</div>
-                </div>
-
-                <div class="scoreBox">
-                  <div class="lbl" data-i18n="classic.scoreDraws">Draws</div>
-                  <div class="val" id="scoreD">0</div>
-                </div>
-
-                <div class="scoreBox">
-                  <div class="lbl" id="scoreOLabel">Oni Won</div>
-                  <div class="val" id="scoreO">0</div>
-                </div>
+        <div id="rightPanel" class="invisible">
+          <div class="scoreArea">
+            <div class="scoreRow">
+              <div class="scoreBox">
+                <div class="lbl" id="scoreXLabel">Xio Won</div>
+                <div class="val" id="scoreX">0</div>
               </div>
 
-              <button
-                id="resetScoreBtn"
-                class="smallBtn"
-                data-i18n="common.resetScore"
-              >
-                Reset Score
-              </button>
+              <div class="scoreBox">
+                <div class="lbl" data-i18n="classic.scoreDraws">Draws</div>
+                <div class="val" id="scoreD">0</div>
+              </div>
+
+              <div class="scoreBox">
+                <div class="lbl" id="scoreOLabel">Oni Won</div>
+                <div class="val" id="scoreO">0</div>
+              </div>
             </div>
+
+            <button
+              id="resetScoreBtn"
+              class="smallBtn"
+              data-i18n="common.resetScore"
+            >
+              Reset Score
+            </button>
           </div>
-        </td>
+        </div>
+      </section>
 
-        <td class="tableAlignmentInner">&nbsp;</td>
-
-        <td class="boardAlignment">
-          <br />
-          <div id="miniBoardWrap" align="center">
-            <div id="miniBoard" class="miniBoard"></div>
-          </div>
-        </td>
-
-        <td class="tableAlignmentOuter">&nbsp;</td>
-      </tr>
-    </table>
+      <section class="boardArea">
+        <div id="miniBoard" class="miniBoard"></div>
+      </section>
+    </main>
 
     <script type="module" src="js/classic/main.js"></script>
   </body>
