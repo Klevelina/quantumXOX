@@ -41,8 +41,8 @@ function sleepStep(fn, delay) {
    Players
 ======================= */
 export var players = {
-  X: { name: "Xio", color: "purple", move: 0 },
-  O: { name: "Oni", color: "orange", move: 0 },
+  X: { name: "X", color: "purple", move: 0 },
+  O: { name: "O", color: "orange", move: 0 },
 };
 export function setCurrentPlayer(player) {
   currentPlayer = player;
@@ -558,10 +558,24 @@ function getMoveLogText(entry) {
   }
 
   if (entry && entry.translationKey) {
-    return t(entry.translationKey, entry.params || {});
+    return t(entry.translationKey, translateParams(entry.params));
   }
 
   return String(entry);
+}
+
+// A param can itself be { translationKey, params } (e.g. the game result
+// inside the "game finished" line); translate it in the current language.
+function translateParams(params) {
+  var out = {};
+  for (var name in params || {}) {
+    var value = params[name];
+    out[name] =
+      value && typeof value === "object" && value.translationKey
+        ? t(value.translationKey, value.params || {})
+        : value;
+  }
+  return out;
 }
 
 export function updateMoveLog() {
@@ -787,7 +801,7 @@ function showFinalScore(resultKey, resultParams, canonicalResult) {
   addMoveLog(
     "quantum.logGameFinished",
     {
-      result: msg,
+      result: { translationKey: resultKey, params: resultParams },
       scoreX: scoreX,
       scoreO: scoreO,
     },

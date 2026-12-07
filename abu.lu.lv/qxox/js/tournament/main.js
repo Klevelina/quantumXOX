@@ -24,6 +24,9 @@ var tournamentRound = 0;
 var tournamentTotalX = 0;
 var tournamentTotalO = 0;
 var tournamentResultCounted = false;
+// Message shown at the bottom of the panel (e.g. "Game finished..."),
+// kept here so it survives redraws such as a language change.
+var tournamentMessageKey = null;
 
 var nextRoundBtn = document.getElementById("nextRoundBtn");
 var tournamentPanelEl = document.getElementById("tournamentPanel");
@@ -48,7 +51,7 @@ function setNextRoundVisible(visible) {
   nextRoundBtn.style.display = visible ? "inline-block" : "none";
 }
 
-function updateTournamentPanel(extraKey) {
+function updateTournamentPanel() {
   if (!tournamentPanelEl) return;
 
   if (!tournamentStarted) {
@@ -91,9 +94,9 @@ function updateTournamentPanel(extraKey) {
   addLine(players.X.name + ": " + tournamentTotalX);
   addLine(players.O.name + ": " + tournamentTotalO);
 
-  if (extraKey) {
+  if (tournamentMessageKey) {
     tournamentPanelEl.appendChild(document.createElement("hr"));
-    addLine(t(extraKey));
+    addLine(t(tournamentMessageKey));
   }
 }
 
@@ -108,6 +111,7 @@ function beginTournamentRound(roundNumber) {
   setCurrentPlayer(roundNumber % 2 === 1 ? "X" : "O");
 
   tournamentResultCounted = false;
+  tournamentMessageKey = null;
 
   setNextRoundVisible(false);
 
@@ -161,11 +165,12 @@ function onTournamentGameEnd() {
 
   if (tournamentRound < TOURNAMENT_MAX_ROUNDS) {
     setNextRoundVisible(true);
-    updateTournamentPanel("tournament.gameFinished");
+    tournamentMessageKey = "tournament.gameFinished";
   } else {
     setNextRoundVisible(false);
-    updateTournamentPanel("tournament.tournamentCompleted");
+    tournamentMessageKey = "tournament.tournamentCompleted";
   }
+  updateTournamentPanel();
 }
 
 /* Next-game button */
