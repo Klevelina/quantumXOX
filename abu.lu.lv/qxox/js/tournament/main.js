@@ -19,6 +19,11 @@ import {
  * ======================= */
 
 var TOURNAMENT_MAX_ROUNDS = 4;
+// Anti-collusion rule: a quantum draw (both players win) is worth
+// 2 points each, but a quantum draw directly after another one is
+// only worth 1 point each.
+var QUANTUM_DRAW_POINTS = 2;
+var REPEATED_QUANTUM_DRAW_POINTS = 1;
 var tournamentStarted = false;
 var tournamentRound = 0;
 var tournamentTotalX = 0;
@@ -27,6 +32,10 @@ var tournamentResultCounted = false;
 // Message shown at the bottom of the panel (e.g. "Game finished..."),
 // kept here so it survives redraws such as a language change.
 var tournamentMessageKey = null;
+// Whether the previous game of the series ended in a quantum draw.
+var previousGameWasQuantumDraw = false;
+// Set when the current game's quantum draw was scored with reduced points.
+var quantumDrawPenaltyApplied = false;
 
 var nextRoundBtn = document.getElementById("nextRoundBtn");
 var tournamentPanelEl = document.getElementById("tournamentPanel");
@@ -96,6 +105,13 @@ function updateTournamentPanel() {
 
   if (tournamentMessageKey) {
     tournamentPanelEl.appendChild(document.createElement("hr"));
+    if (quantumDrawPenaltyApplied) {
+      addLine(
+        t("tournament.repeatedQuantumDraw", {
+          points: REPEATED_QUANTUM_DRAW_POINTS,
+        })
+      );
+    }
     addLine(t(tournamentMessageKey));
   }
 }
@@ -112,6 +128,7 @@ function beginTournamentRound(roundNumber) {
 
   tournamentResultCounted = false;
   tournamentMessageKey = null;
+  quantumDrawPenaltyApplied = false;
 
   setNextRoundVisible(false);
 
@@ -142,6 +159,7 @@ function tournamentStart() {
   tournamentStarted = true;
   tournamentTotalX = 0;
   tournamentTotalO = 0;
+  previousGameWasQuantumDraw = false;
 
   var startButton = document.getElementById("startBtn");
   if (startButton) {
@@ -152,7 +170,7 @@ function tournamentStart() {
 }
 
 /* Accumulate each finished game's score into the series. */
-function onTournamentGameEnd() {
+function onTournamentGameEnd(resultType) {
   // Only update tournament state for an active tournament.
   if (!tournamentStarted || !gameOver || tournamentResultCounted) {
     return;
@@ -162,6 +180,10 @@ function onTournamentGameEnd() {
 
   tournamentTotalX += scoreX;
   tournamentTotalO += scoreO;
+
+  var isQuantumDraw = resultType === "QUANTUM_DRAW";
+  quantumDrawPenaltyApplied = isQuantumDraw && previousGameWasQuantumDraw;
+  previousGameWasQuantumDraw = isQuantumDraw;
 
   if (tournamentRound < TOURNAMENT_MAX_ROUNDS) {
     setNextRoundVisible(true);
@@ -190,6 +212,11 @@ if (nextRoundBtn) {
 initGame({
   isActive: function () {
     return tournamentStarted;
+  },
+  quantumDrawPoints: function () {
+    return tournamentStarted && previousGameWasQuantumDraw
+      ? REPEATED_QUANTUM_DRAW_POINTS
+      : QUANTUM_DRAW_POINTS;
   },
   onGameEnd: onTournamentGameEnd,
   onLanguageChange: function () {

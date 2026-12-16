@@ -204,6 +204,11 @@ export const translations = {
       "Spēle beigusies. Lai turpinātu, nospiediet “Nākamā spēle”.",
       "Oyun bitti. Devam etmek için “Sonraki oyun” düğmesine basın.",
     ],
+    repeatedQuantumDraw: [
+      "Quantum draw twice in a row: only {points} point each this game.",
+      "Kvantiskais neizšķirts divreiz pēc kārtas: šajā spēlē tikai {points} punkts katram.",
+      "Üst üste ikinci kuantum beraberlik: bu oyunda her oyuncuya yalnızca {points} puan.",
+    ],
     tournamentCompleted: [
       "Tournament completed! Reload the page to start again.",
       "Turnīrs pabeigts! Pārlādējiet lapu, lai sāktu no jauna.",

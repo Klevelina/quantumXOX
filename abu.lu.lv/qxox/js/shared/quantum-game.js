@@ -9,7 +9,12 @@ var config = {
   isActive: function () {
     return true;
   },
+  // Points each player receives when both players win at once (quantum draw).
+  quantumDrawPoints: function () {
+    return 2;
+  },
   // Called after a game has ended and the final score is shown.
+  // Receives the result type: "QUANTUM_DRAW", "WINNER" or "DRAW".
   onGameEnd: null,
   // Called after the UI has been re-translated.
   onLanguageChange: null,
@@ -749,9 +754,9 @@ function hasWinningChance(sym) {
   }
   return false;
 }
-function endGameWithScore(resultKey, resultParams, canonicalResult) {
+function endGameWithScore(resultKey, resultParams, canonicalResult, resultType) {
   showFinalScore(resultKey, resultParams, canonicalResult);
-  if (config.onGameEnd) config.onGameEnd();
+  if (config.onGameEnd) config.onGameEnd(resultType);
 }
 
 function showFinalScore(resultKey, resultParams, canonicalResult) {
@@ -847,9 +852,11 @@ function checkGameEndAfterNoLoops() {
     applyMiniWinHighlights(wins);
 
     if (hasX && hasO) {
-      // Two winners: 2 points each
-      scoreX += 2;
-      scoreO += 2;
+      // Two winners (quantum draw): 2 points each by default,
+      // modes may lower this (see config.quantumDrawPoints).
+      var drawPoints = config.quantumDrawPoints();
+      scoreX += drawPoints;
+      scoreO += drawPoints;
       endGameWithScore(
         "quantum.resultWinners",
         {
@@ -857,6 +864,7 @@ function checkGameEndAfterNoLoops() {
           playerO: players.O.name,
         },
         "WINNERS: " + players.X.name + " and " + players.O.name,
+        "QUANTUM_DRAW",
       );
       return true;
     } else if (hasX) {
@@ -866,6 +874,7 @@ function checkGameEndAfterNoLoops() {
         "quantum.resultWinner",
         { player: players.X.name },
         "WINNER: " + players.X.name,
+        "WINNER",
       );
       return true;
     } else {
@@ -875,6 +884,7 @@ function checkGameEndAfterNoLoops() {
         "quantum.resultWinner",
         { player: players.O.name },
         "WINNER: " + players.O.name,
+        "WINNER",
       );
       return true;
     }
@@ -889,7 +899,7 @@ function checkGameEndAfterNoLoops() {
     scoreO += 1;
     clearWinningHighlights();
     clearMiniWinHighlights();
-    endGameWithScore("quantum.resultDraw", {}, "DRAW");
+    endGameWithScore("quantum.resultDraw", {}, "DRAW", "DRAW");
     return true;
   }
 
@@ -899,7 +909,7 @@ function checkGameEndAfterNoLoops() {
     scoreO += 1;
     clearWinningHighlights();
     clearMiniWinHighlights();
-    endGameWithScore("quantum.resultDraw", {}, "DRAW");
+    endGameWithScore("quantum.resultDraw", {}, "DRAW", "DRAW");
     return true;
   }
 
