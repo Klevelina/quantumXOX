@@ -685,6 +685,9 @@ function renderMeasureSteps() {
     li.appendChild(text);
     list.appendChild(li);
   }
+  // the box has a fixed height: keep the newest step in view
+  var box = list.parentElement;
+  if (box) box.scrollTop = box.scrollHeight;
 }
 
 // The cell that collapsed in the current step gets a white outline.

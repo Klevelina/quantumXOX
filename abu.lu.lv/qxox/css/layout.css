@@ -212,16 +212,26 @@ body[data-result="draw"] .turnState .stDraw {
   color: var(--o);
 }
 
-/* Hint shown while a loop waits for Measure */
+/* Quantum pages: the right column keeps the same height through a whole
+   game, so nothing below jumps while a loop is found and measured. */
+.rightCol:has(#measureBtn) #status {
+  min-height: 5.2em; /* room for four lines: the longest status (Latvian, while measuring) */
+}
+
+/* One fixed-height box: explains measuring, then lists the steps */
+.measureInfo {
+  height: 150px;
+  overflow-y: auto;
+  scrollbar-color: var(--raise) transparent;
+}
 .loopHint {
-  display: none;
   margin: 0;
   font-size: 15px;
   line-height: 1.45;
   color: var(--muted);
 }
-body[data-phase="measure"] .loopHint {
-  display: block;
+.measureInfo:has(.measureSteps:not(:empty)) .loopHint {
+  display: none;
 }
 
 /* Measurement steps, one numbered line per step */
@@ -413,9 +423,12 @@ button:disabled {
   font-size: 15px;
 }
 
-/* Measure: the big key in the turn colour (shown by the script) */
+/* Measure: the big key in the turn colour. It always keeps its place;
+   when the script hides it (no loop), it shows as a faded, disabled key.
+   The script's own checks read its inline style, which is unchanged. */
 #measureBtn {
-  display: none;
+  display: block !important;
+  width: 100%;
   min-height: 60px;
   background: var(--turn);
   box-shadow: 0 3px 0 var(--turn-dark);

@@ -97,13 +97,16 @@
 
       <section class="rightCol panel">
         <div id="status"></div>
-        <p id="loopHint" class="loopHint" data-i18n="common.loopHint">
-          Measuring picks one mark in the loop at random and fixes it in one of
-          its two squares. Every mark linked to it then gets pushed to its other
-          square.
-        </p>
         <button id="measureBtn" data-i18n="tournament.measure">Measure</button>
-        <ol id="measureSteps" class="measureSteps"></ol>
+        <!-- Fixed height: explains measuring, then lists the steps -->
+        <div class="measureInfo" id="measureInfo">
+          <p id="loopHint" class="loopHint" data-i18n="common.loopHint">
+            Measuring picks one mark in the loop at random and fixes it in one of
+            its two squares. Every mark linked to it then gets pushed to its other
+            square.
+          </p>
+          <ol id="measureSteps" class="measureSteps"></ol>
+        </div>
 
         <div class="buttonRow">
           <button
