@@ -1,187 +1,579 @@
 /* =======================
-   Shared page layout for every game mode
+   Shared page layout and components for every game mode
 
-   [ controls + log ] [ main board ] [ mini board ]
+   header:  [ Menu ]        QUANTUM XOX        [ Language ]
+   main:    [ left 300px ]  [ board ]  [ right 300px ]
+   footer:  data note + credits
 
-   The mini board column is only used by the quantum modes
-   (.gameLayout.withMiniBoard).
+   Left:  score / series panel, then the move log.
+   Right: status, Measure, New Game (+ Autoplay), mini board.
 ======================= */
-.gameLayout {
-  display: grid;
-  grid-template-columns: 380px auto;
-  justify-content: center;
-  align-items: start;
-  column-gap: 56px;
-  row-gap: 24px;
-  margin: 0 auto;
+body {
+  margin: 0;
+  padding: 20px 28px 16px;
+  /* footer (data note + credits) always at the bottom of the page */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  box-sizing: border-box;
 }
-.gameLayout.withMiniBoard {
-  grid-template-columns: 340px auto 220px;
-  column-gap: 40px;
+.topBar {
+  flex: 0 0 auto;
 }
 
-/* Left column: everything stacked and centred, like the classic page */
-.controlsLog {
+.gameLayout {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 40px;
+  margin: 16px 0 0;
+  padding-top: 12px;
+}
+
+.leftCol,
+.rightCol {
+  flex: 0 0 300px;
+  width: 300px;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.leftCol {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+/* Centre column: turn switch, then the board in its frame */
+.boardArea {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
-  min-width: 0;
-  text-align: center;
+  gap: 22px;
 }
-.controlsLog > h2 {
-  margin: 0;
-  font-size: 28px;
-  font-weight: 700;
-  line-height: 1.2;
+.boardFrame {
+  padding: 18px;
+  border: 4px solid var(--turn);
+  background: var(--panel);
+  clip-path: var(--notch);
+  transition: border-color 0.45s ease;
 }
-.controlsLog > .players {
-  margin: -6px 0 0;
-  color: #bbb;
-}
-.controlsLog > #credits {
-  text-align: center;
-}
-.controlsLog > #status {
-  margin: 4px 0;
-}
-/* Full-width blocks in the left column */
-.controlsLog > #moveLog,
-.controlsLog > #scorePanel,
-.controlsLog > #tournamentPanel,
-.controlsLog > #dataNote,
-.controlsLog > #credits,
-.controlsLog > #rightPanel {
-  align-self: stretch;
-  box-sizing: border-box;
-}
-.controlsLog > #dataNote {
-  margin-top: 4px;
-}
-
-.buttonRow {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 10px;
-}
-
-/* Main board */
-.boardArea {
-  display: flex;
-  justify-content: center;
-}
-.boardArea > #board {
+.boardFrame > #board {
   display: block;
   width: 600px;
   height: 600px;
 }
 
-/* Small mini board to the right of the main board */
-.miniBoardArea {
-  width: 220px;
+/* =======================
+   Turn switch: two halves, the active one raised in its player colour.
+   Driven by body[data-turn], body[data-phase] and body[data-result],
+   which the page script sets.
+======================= */
+.turnSwitch {
+  display: flex;
+  gap: 6px;
+  padding: 8px;
+  background: var(--shadow);
+  clip-path: var(--notch);
+}
+body[data-phase="idle"] .turnSwitch {
+  visibility: hidden;
+}
+.turnHalf {
+  min-width: 170px;
+  box-sizing: border-box;
+  padding: 6px 16px 8px;
+  border-radius: 12px;
+  text-align: center;
+  background: var(--inactive);
+  color: var(--muted);
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 var(--shadow);
+  transition:
+    transform 0.4s ease,
+    background 0.4s ease,
+    color 0.4s ease;
+}
+body[data-turn="X"] .turnHalf.x,
+body[data-result="both"] .turnHalf.x {
+  background: var(--x);
+  color: #120D26;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--x-dark);
+}
+body[data-turn="O"] .turnHalf.o,
+body[data-result="both"] .turnHalf.o {
+  background: var(--o);
+  color: #120D26;
+  transform: translateY(-1px);
+  box-shadow: 0 3px 0 var(--o-dark);
+}
+.turnName {
+  display: block;
+  font-size: 15px;
+  font-weight: 700;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.turnState {
+  display: block;
+  font-family: var(--font-head);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.3;
+}
+/* Every state text is in the page; show the one that applies */
+.turnState .st {
+  display: none;
+}
+.turnState .stWait {
+  display: inline;
+}
+body[data-phase="play"][data-turn="X"] .turnHalf.x .stWait,
+body[data-phase="play"][data-turn="O"] .turnHalf.o .stWait,
+body[data-phase="measure"][data-turn="X"] .turnHalf.x .stWait,
+body[data-phase="measure"][data-turn="O"] .turnHalf.o .stWait,
+body[data-phase="over"] .turnState .stWait {
+  display: none;
+}
+body[data-phase="play"][data-turn="X"] .turnHalf.x .stTurn,
+body[data-phase="play"][data-turn="O"] .turnHalf.o .stTurn,
+body[data-phase="measure"][data-turn="X"] .turnHalf.x .stMeasure,
+body[data-phase="measure"][data-turn="O"] .turnHalf.o .stMeasure,
+body[data-result="X"] .turnHalf.x .stWon,
+body[data-result="O"] .turnHalf.o .stWon,
+body[data-result="X"] .turnHalf.o .stLost,
+body[data-result="O"] .turnHalf.x .stLost,
+body[data-result="both"] .turnState .stBoth,
+body[data-result="draw"] .turnState .stDraw {
+  display: inline;
+}
+
+/* =======================
+   Panels
+======================= */
+.panel {
+  box-sizing: border-box;
+  padding: 20px;
+  border: 2px solid var(--panel-line);
+  border-radius: 0;
+  clip-path: var(--notch);
+  background: var(--panel);
+  text-align: left;
+}
+.panel h2 {
+  margin: 0 0 10px;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+/* Right column: the panel follows the turn colour */
+.rightCol {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border: 3px solid var(--turn);
+  transition: border-color 0.45s ease;
+}
+.rightCol .buttonRow {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rightCol .miniBoardArea {
+  margin-top: 6px;
+}
+.rightCol .miniBoardArea h2 {
+  margin: 0 0 8px;
+  font-size: 18px;
+}
+
+/* Status / instruction */
+#status {
+  margin: 0;
+  font-size: 21px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text);
+}
+#status:empty {
+  display: none;
+}
+/* data-player is set by the page script */
+#status[data-player="X"] {
+  color: var(--x);
+}
+#status[data-player="O"] {
+  color: var(--o);
+}
+
+/* Hint shown while a loop waits for Measure */
+.loopHint {
+  display: none;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  color: var(--muted);
+}
+body[data-phase="measure"] .loopHint {
+  display: block;
+}
+
+/* Measurement steps, one numbered line per step */
+.measureSteps {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.measureSteps:empty {
+  display: none;
+}
+.measureSteps li {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  font-size: 15px;
+  line-height: 1.4;
+}
+.stepBadge {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 26px;
+  height: 26px;
+  background: var(--x);
+  color: #120D26;
+  font-weight: 700;
+  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+}
+.stepBadge.o {
+  background: var(--o);
+}
+
+/* Move log */
+#moveLog {
+  max-height: 280px;
+  overflow-y: auto;
+  font-size: 16px;
+  line-height: 1.45;
+  scrollbar-color: var(--raise) transparent;
+}
+/* quantum pages: the script writes the "Moves:" heading into the log */
+#moveLog > b:first-child {
+  display: block;
+  margin-bottom: 8px;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+#moveLog > b:first-child + br {
+  display: none;
+}
+
+/* Final result (quantum pages) */
+#scorePanel:empty {
+  display: none !important;
+}
+.finalResult {
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.finalPoints {
+  margin-top: 6px;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+/* Series panel (tournament) */
+#tournamentPanel {
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+#tournamentPanel > strong:first-child {
+  display: inline-block;
+  margin-bottom: 4px;
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+#tournamentPanel hr {
+  margin: 10px 0;
+  border: none;
+  border-top: 2px solid var(--panel-line);
+}
+#tournamentPanel .scoreRow {
+  margin: 6px 0 2px;
+}
+
+/* =======================
+   Score boxes
+======================= */
+.scoreArea {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.scoreRow {
+  display: flex;
+  flex-wrap: wrap; /* a very long name gets a row of its own */
+  gap: 8px;
+}
+/* Boxes are at least as wide as their longest word, so labels only wrap
+   between words ("X kazandı"), never inside one ("Berabe-re"). */
+.scoreBox {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 8px;
+  border-radius: 10px;
+  background: var(--panel-line);
+  color: var(--text);
+}
+.scoreBox .lbl {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--muted);
+  overflow-wrap: break-word; /* only a word longer than the whole box breaks */
+}
+.scoreBox.x .lbl {
+  color: var(--x);
+}
+.scoreBox.o .lbl {
+  color: var(--o);
+}
+.scoreBox .val {
+  display: block;
+  margin-top: auto; /* numbers line up even when a label takes two lines */
+  font-family: var(--font-head);
+  font-size: 32px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+/* the current player's box (body[data-turn] is set by the page script) */
+body[data-turn="X"] .scoreBox.x,
+body[data-turn="O"] .scoreBox.o {
+  box-shadow: inset 0 0 0 3px var(--turn);
+}
+
+/* =======================
+   Buttons: raised keys
+======================= */
+button {
+  min-height: 48px;
+  padding: 0 18px;
+  border: none;
+  border-radius: 12px;
+  background: var(--panel-line);
+  box-shadow: inset 0 1px 0 var(--raise), 0 3px 0 var(--shadow);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: transform 0.08s ease;
+}
+button:active:not(:disabled) {
+  transform: translateY(2px);
+}
+button:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+@media (hover: hover) {
+  button:hover:not(:disabled) {
+    filter: brightness(1.15);
+  }
+}
+
+#resetScoreBtn {
+  min-height: 44px;
+  margin-top: 4px;
+  font-size: 15px;
+}
+
+/* Measure: the big key in the turn colour (shown by the script) */
+#measureBtn {
+  display: none;
+  min-height: 60px;
+  background: var(--turn);
+  box-shadow: 0 3px 0 var(--turn-dark);
+  color: #120D26;
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+#measureBtn:disabled {
+  opacity: 0.45;
+}
+
+/* Autoplay: outlined, quieter than the other keys */
+#dbgAutoPlayBtn {
+  min-height: 44px;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px var(--raise);
+  font-size: 15px;
+}
+
+/* =======================
+   Footer
+======================= */
+.pageFooter {
+  position: relative;
+  z-index: 1;
+  max-width: 900px;
+  margin: auto auto 0;
+  padding-top: 28px;
+  text-align: center;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+#dataNote {
+  margin: 0 0 6px;
+  font-style: italic;
+}
+#credits {
+  margin: 0;
 }
 
 /* =======================
    Narrower screens
 ======================= */
-@media (max-width: 1300px) {
-  .gameLayout.withMiniBoard {
-    grid-template-columns: 300px auto 200px;
-    column-gap: 28px;
-  }
-  .boardArea > #board {
+@media (max-width: 1400px) {
+  .boardFrame > #board {
     width: 520px;
     height: 520px;
   }
-  .miniBoardArea {
-    width: 200px;
+}
+
+/* Not enough room for three columns: board on top, side columns below */
+@media (max-width: 1260px) {
+  .boardArea {
+    order: -1;
+    flex-basis: 100%;
   }
 }
 
-/* Single column: title + status first, then the board(s), then the log.
-   The left column is "unwrapped" (display: contents) so its children can
-   be reordered around the boards. */
-@media (max-width: 1100px) {
-  .gameLayout,
-  .gameLayout.withMiniBoard {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
-    max-width: 600px;
+/* =======================
+   Phones (section 7): turn switch, board, right column, left column, footer
+======================= */
+@media (max-width: 900px) {
+  body {
+    padding: 12px;
   }
-  .controlsLog {
-    display: contents;
+
+  .topBar {
+    gap: 8px;
   }
-  .controlsLog > * {
-    order: 1;
+  .gameTitle {
+    font-size: 17px;
+    letter-spacing: 0.02em;
+  }
+  .topBar .backLink {
+    padding: 0 12px 0 8px;
+    font-size: 16px;
+  }
+  /* The select shows language names; the label stays for screen readers */
+  .topBar .languageControl label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .gameLayout {
+    gap: 16px;
+    margin-top: 12px;
+    padding-top: 0;
   }
   .boardArea {
-    order: 2;
-    width: 100%;
-    margin: 8px 0;
+    order: 1;
+    flex-basis: 100%;
+    gap: 14px;
   }
-  .miniBoardArea {
+  .rightCol {
+    order: 2;
+  }
+  .leftCol {
     order: 3;
   }
-  .controlsLog > #tournamentPanel,
-  .controlsLog > #moveLog,
-  .controlsLog > #dbgAutoPlayBtn {
-    order: 4;
-  }
-  .controlsLog > #dataNote,
-  .controlsLog > #credits {
-    order: 5;
-  }
-  .controlsLog > #rightPanel {
-    order: 6;
-  }
-  .controlsLog > #moveLog,
-  .controlsLog > #scorePanel,
-  .controlsLog > #tournamentPanel,
-  .controlsLog > #dataNote,
-  .controlsLog > #credits,
-  .controlsLog > #rightPanel {
-    align-self: center;
+  .leftCol,
+  .rightCol {
+    flex-basis: 100%;
     width: 100%;
-    max-width: 420px;
+    max-width: 560px;
   }
-  .boardArea > #board {
+
+  .turnSwitch {
     width: 100%;
-    max-width: 600px;
+    max-width: 560px;
+    box-sizing: border-box;
+  }
+  .turnHalf {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 8px 8px;
+  }
+
+  .boardFrame {
+    padding: 8px;
+  }
+  .boardFrame > #board,
+  .boardFrame > .miniBoard {
+    width: calc(100vw - 52px);
+    max-width: 560px;
     height: auto;
+  }
+  .boardFrame > #board {
     aspect-ratio: 1;
   }
-  .miniBoardArea {
-    width: 240px;
-  }
-  .boardArea > .miniBoard {
-    max-width: 100%;
+
+  .pageFooter {
+    padding-top: 20px;
   }
 }
 
 /* Phones in landscape: keep the whole board visible on screen */
-@media (max-width: 1100px) and (orientation: landscape) and (max-height: 600px) {
-  .boardArea > #board {
-    max-width: 88vh;
-  }
-  .boardArea > .miniBoard {
-    width: min(380px, 88vh);
-    height: auto;
-    aspect-ratio: 1;
-  }
-  /* board text is in board units; enlarge it as the board shrinks */
-  .edgeLabel {
-    font-size: 30px;
-  }
-  .nodeMark {
-    font-size: 28px;
+@media (max-width: 900px) and (orientation: landscape) and (max-height: 600px) {
+  .boardFrame > #board,
+  .boardFrame > .miniBoard {
+    max-width: 80vh;
   }
 }
 
-@media (max-width: 400px) {
-  .controlsLog > h2 {
-    font-size: 24px;
+/* Under reduced motion, keys do not move when pressed */
+@media (prefers-reduced-motion: reduce) {
+  button,
+  .backLink {
+    transition: none !important;
+  }
+  button:active:not(:disabled),
+  .backLink:active {
+    transform: none;
   }
 }

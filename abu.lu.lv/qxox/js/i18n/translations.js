@@ -9,6 +9,21 @@ export const translations = {
   common: {
     newGame: ["New Game", "Jauna spēle", "Yeni Oyun"],
     returnMenu: ["Return to menu", "Atgriezties izvēlnē", "Menüye dön"],
+    menu: ["Menu", "Izvēlne", "Menü"],
+    score: ["Score", "Rezultāts", "Skor"],
+    board: ["Board", "Laukums", "Tahta"],
+    // Turn switch above the board
+    yourTurn: ["Your turn", "Jūsu gājiens", "Sizin sıranız"],
+    wait: ["Wait", "Gaidiet", "Bekleyin"],
+    won: ["Won", "Uzvarēja", "Kazandı"],
+    lost: ["Lost", "Zaudēja", "Kaybetti"],
+    bothWon: ["Both won", "Abi uzvarēja", "İkisi de kazandı"],
+    draw: ["Draw", "Neizšķirts", "Berabere"],
+    loopHint: [
+      "Measuring picks one mark in the loop at random and fixes it in one of its two squares. Every mark linked to it then gets pushed to its other square.",
+      "Mērījums nejauši izvēlas vienu cilpas atzīmi un nostiprina to vienā no tās divām rūtiņām. Katra ar to saistītā atzīme tad tiek pārvietota uz savu otru rūtiņu.",
+      "Ölçüm, döngüdeki bir işareti rastgele seçer ve onu iki karesinden birine sabitler. Ona bağlı her işaret ardından kendi diğer karesine itilir.",
+    ],
     reset: ["Reset", "Atiestatīt", "Sıfırla"],
     resetScore: ["Reset Score", "Atiestatīt rezultātu", "Skoru sıfırla"],
     vs: ["vs", "pret", "vs"],
@@ -23,6 +38,21 @@ export const translations = {
   menu: {
     title: ["Quantum Tic-Tac-Toe", "Kvantiskais Tic-Tac-Toe", "Kuantum Tic-Tac-Toe"],
     chooseGame: ["Choose a game", "Izvēlieties spēli", "Bir oyun seçin"],
+    classicDesc: [
+      "The game you know from paper. Each turn you put down one X or one O.",
+      "Spēle, ko pazīstat no papīra. Katrā gājienā jūs ieliekat vienu X vai vienu O.",
+      "Kâğıttan bildiğiniz oyun. Her turda bir X ya da bir O koyarsınız.",
+    ],
+    quantumDesc: [
+      "Your mark goes into two squares at once. When the links close a loop, you measure to see where the marks really land.",
+      "Jūsu atzīme nonāk divās rūtiņās vienlaikus. Kad saites noslēdz cilpu, jūs veicat mērījumu, lai redzētu, kur atzīmes patiesībā nonāk.",
+      "İşaretiniz aynı anda iki kareye girer. Bağlantılar bir döngü oluşturduğunda, işaretlerin gerçekte nereye düştüğünü görmek için ölçüm yaparsınız.",
+    ],
+    tournamentDesc: [
+      "Enter both names and play 4 games in a row. The points add up across the whole series.",
+      "Ievadiet abus vārdus un izspēlējiet 4 spēles pēc kārtas. Punkti tiek saskaitīti visas sērijas garumā.",
+      "İki ismi de girin ve art arda 4 oyun oynayın. Puanlar tüm seri boyunca toplanır.",
+    ],
     classic: ["Classic Tic-Tac-Toe", "Klasiskais Tic-Tac-Toe", "Klasik Tic-Tac-Toe"],
     quantum: ["Quantum Tic-Tac-Toe", "Kvantiskais Tic-Tac-Toe", "Kuantum Tic-Tac-Toe"],
     tournament: [
@@ -33,7 +63,11 @@ export const translations = {
   },
 
   classic: {
-    documentTitle: ["Classic Tic-Tac-Toe (XOX)"],
+    documentTitle: [
+      "Classic Tic-Tac-Toe (XOX)",
+      "Klasiskais Tic-Tac-Toe (XOX)",
+      "Klasik Tic-Tac-Toe (XOX)",
+    ],
     title: ["Classic Tic-Tac-Toe", "Klasiskais Tic-Tac-Toe", "Klasik Tic-Tac-Toe"],
     playersLabel: ["Players:", "Spēlētāji:", "Oyuncular:"],
     scorePlayerWins: ["{player} wins", "{player} uzvarēja", "{player} kazandı"],
@@ -100,17 +134,17 @@ export const translations = {
     logLoopDetected: [
       "⚠ LOOP detected (graph contains a cycle).",
       "⚠ Atrasta cilpa (grafā ir cikls).",
-      "⚠ LOOP tespit edildi (graf bir döngü içeriyor).",
+      "⚠ DÖNGÜ tespit edildi (graf bir döngü içeriyor).",
     ],
     logAnotherLoopRemains: [
       "⚠ Another loop remains. Measurement required again.",
       "⚠ Joprojām ir vēl viena cilpa. Atkal nepieciešams mērījums.",
-      "⚠ Başka bir loop kaldı. Tekrar ölçüm gerekli.",
+      "⚠ Başka bir döngü kaldı. Tekrar ölçüm gerekli.",
     ],
     logNoLoopsRemain: [
       "✅ No loops remain. Game unlocked.",
       "✅ Vairāk cilpu nav. Spēle atbloķēta.",
-      "✅ Loop kalmadı. Oyun açıldı.",
+      "✅ Döngü kalmadı. Oyun açıldı.",
     ],
     logScoring: ["🧮 Scoring...", "🧮 Tiek aprēķināts rezultāts...", "🧮 Puanlama yapılıyor..."],
     logEndCheckError: [
@@ -151,8 +185,8 @@ export const translations = {
     ],
     resultWinner: ["WINNER: {player}", "Uzvarētājs: {player}", "Kazanan: {player}"],
     resultDraw: ["DRAW", "NEIZŠĶIRTS", "BERABERE"],
-    scorePlayerX: ["{player}: {score}"],
-    scorePlayerO: ["{player}: {score}"],
+    scorePlayerX: ["{player}: {score}", "{player}: {score}", "{player}: {score}"],
+    scorePlayerO: ["{player}: {score}", "{player}: {score}", "{player}: {score}"],
 
     debugSetupEmptyCell: [
       "🧪 Debug setup: leaving one empty cell = {cell}.",
@@ -162,12 +196,12 @@ export const translations = {
     debugSetupStarLoop: [
       "🧪 Setting up a 7-edge star from B2, then adding a loop edge: {from}-{to}.",
       "🧪 Tiek veidota 7 malu zvaigzne no B2, pēc tam pievienota cilpas mala: {from}-{to}.",
-      "🧪 B2’den 7 kareye rastgele yıldız kuruluyor, ardından loop kenarı ekleniyor: {from}-{to}.",
+      "🧪 B2’den 7 kareye rastgele yıldız kuruluyor, ardından döngü kenarı ekleniyor: {from}-{to}.",
     ],
     debugLoopEdgeSkipped: [
       "🧪 Loop edge skipped (endpoints already classical). Click the empty cell: {cell}.",
       "🧪 Cilpas mala izlaista (gala punkti jau klasiski). Noklikšķini uz tukšās šūnas: {cell}.",
-      "🧪 Loop kenarı atlandı (uçlar zaten klasik). Boş kareye tıkla: {cell}.",
+      "🧪 Döngü kenarı atlandı (uçlar zaten klasik). Boş kareye tıkla: {cell}.",
     ],
     debugSetupComplete: [
       "🧪 Debug setup complete. If the game is still active, click the last empty cell: {cell}",
@@ -189,6 +223,13 @@ export const translations = {
 
     playerXPrompt: ["Player 1 name (X):", "1. spēlētāja vārds (X):", "1. oyuncunun adı (X):"],
     playerOPrompt: ["Player 2 name (O):", "2. spēlētāja vārds (O):", "2. oyuncunun adı (O):"],
+    setupIntro: [
+      "Type both names, then play 4 games. Who starts switches every game. A win is worth 3 points, a quantum draw 2 each and a normal draw 1 each.",
+      "Ierakstiet abus vārdus un izspēlējiet 4 spēles. Katrā spēlē mainās, kurš sāk. Uzvara dod 3 punktus, kvantiskais neizšķirts – 2 punktus katram, parasts neizšķirts – 1 punktu katram.",
+      "İki ismi de yazın, ardından 4 oyun oynayın. Her oyunda başlayan oyuncu değişir. Galibiyet 3 puan, kuantum beraberlik her oyuncuya 2 puan, normal beraberlik her oyuncuya 1 puan değerindedir.",
+    ],
+    player1Placeholder: ["Player 1", "1. spēlētājs", "1. Oyuncu"],
+    player2Placeholder: ["Player 2", "2. spēlētājs", "2. Oyuncu"],
 
     seriesTitle: ["{count}-game series", "{count} spēļu sērija", "{count} oyunluk seri"],
     gameNumber: ["Game: {current}/{total}", "Spēle: {current}/{total}", "Oyun: {current}/{total}"],

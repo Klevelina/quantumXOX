@@ -40,12 +40,13 @@ var quantumDrawPenaltyApplied = false;
 var nextRoundBtn = document.getElementById("nextRoundBtn");
 var tournamentPanelEl = document.getElementById("tournamentPanel");
 
-function safePromptName(message) {
-  var name = window.prompt(message, "");
+var nameXInput = document.getElementById("nameX");
+var nameOInput = document.getElementById("nameO");
+var nameForm = document.getElementById("nameForm");
 
-  if (name === null) return null;
-
-  name = String(name).trim();
+// Same clean-up the old name prompts did: trim, at most 30 characters.
+function cleanName(value) {
+  var name = String(value || "").trim();
 
   if (name.length > 30) {
     name = name.substring(0, 30);
@@ -54,10 +55,50 @@ function safePromptName(message) {
   return name;
 }
 
+// Player names as they are used everywhere ("Ann (X)", or the default).
+function applyTypedNames() {
+  players.X.name =
+    (cleanName(nameXInput && nameXInput.value) || t("tournament.player1Placeholder")) + " (X)";
+  players.O.name =
+    (cleanName(nameOInput && nameOInput.value) || t("tournament.player2Placeholder")) + " (O)";
+}
+
+function setNamePlaceholders() {
+  if (nameXInput) nameXInput.placeholder = t("tournament.player1Placeholder");
+  if (nameOInput) nameOInput.placeholder = t("tournament.player2Placeholder");
+}
+
 function setNextRoundVisible(visible) {
   if (!nextRoundBtn) return;
 
   nextRoundBtn.style.display = visible ? "inline-block" : "none";
+}
+
+// Display only: the two series totals shown as score boxes.
+function buildSeriesScoreRow(nameX, totalX, nameO, totalO) {
+  var row = document.createElement("div");
+  row.className = "scoreRow";
+
+  function addBox(playerClass, name, total) {
+    var box = document.createElement("div");
+    box.className = "scoreBox " + playerClass;
+
+    var label = document.createElement("span");
+    label.className = "lbl";
+    label.textContent = name;
+
+    var value = document.createElement("span");
+    value.className = "val";
+    value.textContent = String(total);
+
+    box.appendChild(label);
+    box.appendChild(value);
+    row.appendChild(box);
+  }
+
+  addBox("x", nameX, totalX);
+  addBox("o", nameO, totalO);
+  return row;
 }
 
 function updateTournamentPanel() {
@@ -99,9 +140,17 @@ function updateTournamentPanel() {
 
   tournamentPanelEl.appendChild(document.createElement("hr"));
 
-  addLine(t("tournament.seriesScore"));
-  addLine(players.X.name + ": " + tournamentTotalX);
-  addLine(players.O.name + ": " + tournamentTotalO);
+  tournamentPanelEl.appendChild(
+    document.createTextNode(t("tournament.seriesScore"))
+  );
+  tournamentPanelEl.appendChild(
+    buildSeriesScoreRow(
+      players.X.name,
+      tournamentTotalX,
+      players.O.name,
+      tournamentTotalO
+    )
+  );
 
   if (tournamentMessageKey) {
     tournamentPanelEl.appendChild(document.createElement("hr"));
@@ -147,14 +196,7 @@ function beginTournamentRound(roundNumber) {
 function tournamentStart() {
   if (tournamentStarted) return;
 
-  var nameX = safePromptName(t("tournament.playerXPrompt"));
-  if (nameX === null) return;
-
-  var nameO = safePromptName(t("tournament.playerOPrompt"));
-  if (nameO === null) return;
-
-  players.X.name = (nameX || "Player 1") + " (X)";
-  players.O.name = (nameO || "Player 2") + " (O)";
+  applyTypedNames();
 
   tournamentStarted = true;
   tournamentTotalX = 0;
@@ -220,10 +262,34 @@ initGame({
   },
   onGameEnd: onTournamentGameEnd,
   onLanguageChange: function () {
+    setNamePlaceholders();
+    if (!tournamentStarted) {
+      applyTypedNames();
+      updateStatus();
+    }
     updateTournamentPanel();
   },
 });
 
-document.getElementById("startBtn").onclick = tournamentStart;
+// The name form: Enter or "Play 4 games" starts the series.
+if (nameForm) {
+  nameForm.onsubmit = function (e) {
+    e.preventDefault();
+    tournamentStart();
+  };
+}
+
+// Names update on the page while they are typed.
+function onNameTyped() {
+  if (tournamentStarted) return;
+  applyTypedNames();
+  updateStatus();
+}
+if (nameXInput) nameXInput.oninput = onNameTyped;
+if (nameOInput) nameOInput.oninput = onNameTyped;
+
+setNamePlaceholders();
+applyTypedNames();
+updateStatus();
 
 updateTournamentPanel();

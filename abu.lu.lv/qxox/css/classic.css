@@ -1,368 +1,86 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
-
-body {
-  font-family: Arial, sans-serif;
-  background: #111;
-  color: #eee;
-  text-align: center;
-  margin: 0;
-  padding: 0;
-}
-button {
-  padding: 10px 22px;
-  font-size: 18px;
-  cursor: pointer;
-}
-#status {
-  margin: 12px 0 6px;
-  font-size: 28px;
-  font-weight: 900;
-}
-#moveLog {
-  margin-top: 8px;
-  font-size: 14px;
-  text-align: left;
-  max-height: 520px;
-  overflow: auto;
-  border: 1px solid #333;
-  padding: 8px;
-  background: #151515;
-  line-height: 1.45;
-}
-
-/* Mini 3x3 board (bigger) */
+/* =======================
+   Classic page: the 3x3 board (#miniBoard is the game board here),
+   styled like the big quantum board. It sits in .boardFrame (layout.css).
+======================= */
 .miniBoard {
+  --cell: 120px;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 12px;
-  width: 620px;
-  height: 620px;
+  grid-template-columns: repeat(3, var(--cell));
+  grid-template-rows: repeat(3, var(--cell));
+  gap: 60px;
+  width: max-content;
   margin: 0 auto;
-}
-@media (max-width: 1400px) {
-  .miniBoard {
-    width: 560px;
-    height: 560px;
-  }
-}
-@media (max-width: 1200px) {
-  .miniBoard {
-    width: 520px;
-    height: 520px;
-  }
-}
-@media (max-width: 700px) {
-  /* stay square while shrinking to fit narrow phones */
-  .miniBoard {
-    width: min(380px, 100%);
-    height: auto;
-    aspect-ratio: 1;
-  }
-  .mbBig {
-    font-size: 56px;
-  }
-  button {
-    font-size: 16px;
-  }
-  #status {
-    font-size: 22px;
-  }
 }
 
 .mbCell {
-  background: #1a1a1a;
-  border: 2px solid #666;
-  border-radius: 14px;
+  position: relative;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   justify-content: center;
+  border: 3px solid transparent;
+  border-radius: 10px;
+  background: var(--panel-line);
+  box-shadow: inset 0 1px 0 var(--raise), 0 3px 0 var(--shadow);
   cursor: pointer;
   user-select: none;
-  position: relative;
+  transition:
+    border-color 0.15s ease,
+    filter 0.15s ease;
 }
 /* hover only where a pointer can hover (not sticky after taps) */
 @media (hover: hover) {
-  .mbCell:hover {
-    border-color: #aaa;
+  .mbCell:not(.disabled):hover {
+    filter: brightness(1.15);
   }
 }
 .mbCell.disabled {
-  opacity: 0.88;
   cursor: not-allowed;
 }
+
+/* Cell name (A1...) in the top-left corner */
 .mbIdx {
   position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 30px;
-  font-weight: 800;
-  opacity: 0.22;
-  letter-spacing: 0.5px;
+  top: 6px;
+  left: 9px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--muted);
   pointer-events: none;
 }
-.mbCell.hasClassic .mbIdx {
-  top: auto;
-  bottom: 8px;
-  transform: translateX(-50%);
-  font-size: 12px;
-  opacity: 0.45;
-}
+
+/* Fixed marks: big and solid in the player colour */
 .mbBig {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 92px;
-  font-weight: 900;
+  font-family: var(--font-head);
+  font-size: 84px;
+  font-weight: 700;
   line-height: 1;
 }
+
+/* winning squares */
 .mbWin {
-  background: #0f2b16;
-  border-color: #2ecc71;
-  box-shadow: 0 0 0 4px rgba(46, 204, 113, 0.35);
+  border-color: var(--text);
 }
 
-/* newer styles */
-
-.players {
-  color: #bbb;
-}
-
-#dataNote {
-  margin-top: 10px;
-  padding-top: 8px;
-  border-top: 1px solid #ddd;
-
-  font-size: 11px;
-  line-height: 1.4;
-  color: #666;
-
-  font-style: italic;
-}
-#credits {
-  margin-top: 6px;
-  font-size: 11px;
-  color: #777;
-  text-align: center;
-  line-height: 1.4;
-}
-
-#rightPanel {
-  margin-top: 10px;
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  align-items: flex-start;
-}
-.scoreArea {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
-}
-.scoreRow {
-  display: flex;
-  gap: 10px;
-  justify-content: center;
-  flex-wrap: wrap;
-  width: 100%;
-}
-.scoreBox {
-  border: 1px solid #333;
-  background: #151515;
-  padding: 10px 12px;
-  border-radius: 10px;
-  min-width: 160px;
-}
-.scoreBox .lbl {
-  font-size: 12px;
-  color: #aaa;
-}
-.scoreBox .val {
-  font-size: 24px;
-  font-weight: 900;
-  margin-top: 2px;
-}
-.smallBtn {
-  padding: 8px 16px;
-  font-size: 16px;
-}
-
-/* =======================
-   Theme (shared look with the quantum pages)
-   Element/ID selectors only: some language versions have no classes
-   and use inline styles instead.
-======================= */
-:root {
-  --bg: #111;
-  --panel: #1b1b1b;
-  --panel-2: #222;
-  --line: #333;
-  --line-strong: #555;
-  --text: #eee;
-  --muted: #9a9a9a;
-  --x: #b25fd6;
-  --x-soft: rgba(178, 95, 214, 0.22);
-  --o: #f2a72e;
-  --o-soft: rgba(242, 167, 46, 0.2);
-  --accent: #ffd54a;
-  --win: #2ecc71;
-  --radius: 16px;
-  --font-display: "Inter", Arial, sans-serif;
-  --font-body: "Inter", Arial, sans-serif;
-}
-
-body {
-  font-family: var(--font-body);
-  background: var(--bg);
-  color: var(--text);
-  padding: 24px 28px 40px;
-}
-
-/* JS and markup use "purple" / "orange"; remap to the theme palette */
-[style*="purple"] {
-  color: var(--x) !important;
-}
-[style*="orange"] {
-  color: var(--o) !important;
-}
-
-h2 {
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-}
-
-button {
-  font-family: var(--font-display);
-  font-size: 16px;
-  font-weight: 600;
-  padding: 10px 20px;
-  color: var(--text);
-  background: var(--panel);
-  border: 2px solid var(--line-strong);
-  border-radius: 999px;
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
-}
-button:hover {
-  border-color: #888;
-}
-#startBtn {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #111;
-}
-#startBtn:hover {
-  background: #ffe07a;
-  border-color: #ffe07a;
-}
-
-#status {
-  width: fit-content;
-  margin: 16px auto 12px;
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 700;
-}
-#status:not(:empty) {
-  padding: 8px 24px;
-  border: 3px solid var(--x);
-  border-radius: 999px;
-  background: var(--panel);
-}
-/* data-player is set by the page script: the pill follows whose turn it is */
-#status[data-player="X"] {
-  border-color: var(--x);
-  background: #1f1a22;
-}
-#status[data-player="X"] b {
-  color: var(--x);
-}
-#status[data-player="O"] {
-  border-color: var(--o);
-  background: #221e16;
-}
-#status[data-player="O"] b {
-  color: var(--o);
-}
-#status[data-player=""] {
-  border-color: var(--line-strong);
-}
-
-#moveLog {
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  padding: 14px 16px;
-  background: var(--panel);
-  line-height: 1.7;
-}
-
-#dataNote {
-  border-top-color: var(--line);
-  color: #666;
-}
-#credits {
-  color: #6c6c6c;
-}
-
-.scoreBox {
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
-  background: var(--panel);
-  padding: 12px 16px;
-}
-.scoreBox .lbl {
-  color: var(--muted);
-}
-.scoreBox .val {
-  font-family: var(--font-display);
-  font-size: 28px;
-  font-weight: 700;
-}
-
-/* board */
-.mbCell {
-  background: var(--panel-2);
-  border: 2px solid #3a3a3a;
-  border-radius: var(--radius);
-  transition:
-    border-color 0.15s ease,
-    background 0.15s ease;
-}
-/* hover only where a pointer can hover (not sticky after taps) */
-@media (hover: hover) {
-  .mbCell:hover {
-    border-color: #777;
+@media (max-width: 1400px) {
+  .miniBoard {
+    --cell: 110px;
+    gap: 50px;
   }
 }
-.mbCell.hasClassic:has(.mbBig[style*="purple"]) {
-  background: var(--x-soft);
-  border-color: var(--x);
-}
-.mbCell.hasClassic:has(.mbBig[style*="orange"]) {
-  background: var(--o-soft);
-  border-color: var(--o);
-}
-.mbIdx {
-  font-family: var(--font-display);
-  font-weight: 600;
-}
-.mbBig {
-  font-family: var(--font-display);
-  font-weight: 700;
-}
-.mbWin {
-  background: #0f2b16 !important;
-  border-color: var(--win) !important;
-}
-
-/* phones: same page padding as the quantum pages */
-@media (max-width: 640px) {
-  body {
-    padding: 16px;
+@media (max-width: 900px) {
+  /* fill the frame on phones */
+  .miniBoard {
+    width: 100%;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: none;
+    gap: min(8vw, 44px);
+  }
+  .mbCell {
+    aspect-ratio: 1;
+  }
+  .mbBig {
+    font-size: clamp(40px, 14vw, 84px);
   }
 }

@@ -4,8 +4,8 @@ import { applyTranslations, t } from "../i18n/i18n.js";
 
 var X_NAME = "X";
 var O_NAME = "O";
-var X_COLOR = "purple";
-var O_COLOR = "orange";
+var X_COLOR = "#56B4E9";
+var O_COLOR = "#E69F00";
 
 var MINI_ORDER = ["A1", "B1", "C1", "A2", "B2", "C2", "A3", "B3", "C3"];
 
@@ -67,7 +67,31 @@ function currentName() {
   return game.current === "X" ? X_NAME : O_NAME;
 }
 
+// Drawing only: tells the CSS whose turn it is and what state the game is in
+// (same attributes as the quantum pages: data-turn, data-phase, data-result).
+function setTurnFeedback() {
+  var body = document.body;
+  var nameX = document.getElementById("turnNameX");
+  var nameO = document.getElementById("turnNameO");
+  if (nameX) nameX.textContent = X_NAME;
+  if (nameO) nameO.textContent = O_NAME;
+
+  if (game.over) {
+    var res = checkWinner();
+    var result = res && (res.winner === "X" || res.winner === "O") ? res.winner : "draw";
+    body.setAttribute("data-phase", "over");
+    body.setAttribute("data-result", result);
+    body.setAttribute("data-turn", result === "draw" ? "" : result);
+    return;
+  }
+
+  body.setAttribute("data-phase", "play");
+  body.removeAttribute("data-result");
+  body.setAttribute("data-turn", game.current);
+}
+
 function setStatus() {
+  setTurnFeedback();
   // lets the CSS colour the status by whose turn it is
   statusEl.setAttribute("data-player", game.over ? "" : game.current);
   if (game.over) {

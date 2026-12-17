@@ -5,31 +5,107 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title data-i18n="tournament.title">Quantum Tic-Tac-Toe</title>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+
     <link rel="stylesheet" href="css/base.css" />
     <link rel="stylesheet" href="css/quantum.css" />
     <link rel="stylesheet" href="css/tournament.css" />
     <link rel="stylesheet" href="css/layout.css" />
   </head>
   <body>
-    <div class="topBar">
-      <a class="backLink" href="index.html" data-i18n="common.returnMenu">
-        Return to menu
-      </a>
+    <svg class="sideShape sideX" aria-hidden="true" viewBox="0 0 700 700"><defs><pattern id="dith" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#0B0818"></rect><rect x="4" y="4" width="4" height="4" fill="#0B0818"></rect></pattern></defs><polygon points="84,54 194,54 646,656 536,656" fill="#0B0818"></polygon><polygon points="526,54 636,54 184,656 74,656" fill="#0B0818"></polygon><polygon points="60,36 170,36 622,638 512,638" fill="currentColor" opacity="0.8"></polygon><polygon points="60,36 170,36 341,263" fill="currentColor" opacity="1"></polygon><polygon points="512,36 622,36 170,638 60,638" fill="currentColor" opacity="0.6"></polygon><polygon points="512,36 622,36 400,331" fill="currentColor" opacity="0.85"></polygon><polygon points="512,36 622,36 170,638 60,638" fill="url(#dith)" opacity="0.6"></polygon><polygon points="60,36 170,36 622,638 512,638" fill="url(#dith)" opacity="0.25"></polygon></svg>
+    <svg class="sideShape sideO" aria-hidden="true" viewBox="0 0 700 700"><polygon points="667,494 488,673 435,544 538,441" fill="#0B0818" opacity="1"></polygon><polygon points="488,673 236,673 289,544 435,544" fill="#0B0818" opacity="1"></polygon><polygon points="236,673 57,494 186,441 289,544" fill="#0B0818" opacity="1"></polygon><polygon points="57,494 57,242 186,295 186,441" fill="#0B0818" opacity="1"></polygon><polygon points="57,242 236,63 289,192 186,295" fill="#0B0818" opacity="1"></polygon><polygon points="236,63 488,63 435,192 289,192" fill="#0B0818" opacity="1"></polygon><polygon points="488,63 667,242 538,295 435,192" fill="#0B0818" opacity="1"></polygon><polygon points="667,242 667,494 538,441 538,295" fill="#0B0818" opacity="1"></polygon><polygon points="655,476 476,655 423,526 526,423" fill="currentColor" opacity="0.55"></polygon><polygon points="476,655 224,655 277,526 423,526" fill="currentColor" opacity="0.7"></polygon><polygon points="224,655 45,476 174,423 277,526" fill="currentColor" opacity="0.85"></polygon><polygon points="45,476 45,224 174,277 174,423" fill="currentColor" opacity="1"></polygon><polygon points="45,224 224,45 277,174 174,277" fill="currentColor" opacity="0.9"></polygon><polygon points="224,45 476,45 423,174 277,174" fill="currentColor" opacity="0.75"></polygon><polygon points="476,45 655,224 526,277 423,174" fill="currentColor" opacity="0.6"></polygon><polygon points="655,224 655,476 526,423 526,277" fill="currentColor" opacity="0.5"></polygon><polygon points="655,476 476,655 423,526 526,423" fill="url(#dith)" opacity="0.55"></polygon><polygon points="224,45 476,45 423,174 277,174" fill="url(#dith)" opacity="0.55"></polygon><polygon points="476,45 655,224 526,277 423,174" fill="url(#dith)" opacity="0.55"></polygon><polygon points="655,224 655,476 526,423 526,277" fill="url(#dith)" opacity="0.55"></polygon></svg>
+
+    <header class="topBar">
+      <a class="backLink" href="index.html" data-i18n="common.menu">Menu</a>
+
+      <h1 class="gameTitle">
+        <span aria-hidden="true">QUANTUM <span class="logoX">X</span><span class="logoO">O</span><span class="logoX">X</span></span>
+        <span class="srOnly" data-i18n="tournament.title">Quantum Tic-Tac-Toe</span>
+      </h1>
 
       <div class="languageControl">
         <label for="languageSelect" data-i18n="common.language">Language</label>
         <select id="languageSelect"></select>
       </div>
-    </div>
+    </header>
 
-    <main class="gameLayout withMiniBoard">
-      <section class="controlsLog">
-        <h2 data-i18n="tournament.title">Quantum Tic-Tac-Toe</h2>
+    <main class="gameLayout">
+      <section class="leftCol">
+        <div id="tournamentPanel" class="panel isHidden"></div>
+        <div id="scorePanel" class="panel isHidden"></div>
+        <div id="moveLog" class="panel"></div>
+      </section>
 
-        <div class="buttonRow">
-          <button id="startBtn" data-i18n="tournament.startTournament">
+      <section class="boardArea">
+        <div class="turnSwitch">
+          <div class="turnHalf x">
+            <span class="turnName" id="turnNameX">X</span>
+            <span class="turnState">
+              <span class="st stTurn" data-i18n="common.yourTurn">Your turn</span>
+              <span class="st stWait" data-i18n="common.wait">Wait</span>
+              <span class="st stMeasure" data-i18n="quantum.measure">Measure</span>
+              <span class="st stWon" data-i18n="common.won">Won</span>
+              <span class="st stLost" data-i18n="common.lost">Lost</span>
+              <span class="st stBoth" data-i18n="common.bothWon">Both won</span>
+              <span class="st stDraw" data-i18n="common.draw">Draw</span>
+            </span>
+          </div>
+          <div class="turnHalf o">
+            <span class="turnName" id="turnNameO">O</span>
+            <span class="turnState">
+              <span class="st stTurn" data-i18n="common.yourTurn">Your turn</span>
+              <span class="st stWait" data-i18n="common.wait">Wait</span>
+              <span class="st stMeasure" data-i18n="quantum.measure">Measure</span>
+              <span class="st stWon" data-i18n="common.won">Won</span>
+              <span class="st stLost" data-i18n="common.lost">Lost</span>
+              <span class="st stBoth" data-i18n="common.bothWon">Both won</span>
+              <span class="st stDraw" data-i18n="common.draw">Draw</span>
+            </span>
+          </div>
+        </div>
+
+        <!-- Shown instead of the board until the series starts -->
+        <form id="nameForm" class="nameForm" autocomplete="off" novalidate>
+          <h2 data-i18n="menu.tournament">Quantum Tic-Tac-Toe Tournament</h2>
+          <p data-i18n="tournament.setupIntro">
+            Type both names, then play 4 games. Who starts switches every game.
+            A win is worth 3 points, a quantum draw 2 each and a normal draw 1
+            each.
+          </p>
+
+          <label class="nameField x" for="nameX">
+            <span data-i18n="tournament.playerXPrompt">Player 1 name (X):</span>
+          </label>
+          <input id="nameX" class="nameInput x" type="text" maxlength="30" placeholder="Player 1" />
+
+          <label class="nameField o" for="nameO">
+            <span data-i18n="tournament.playerOPrompt">Player 2 name (O):</span>
+          </label>
+          <input id="nameO" class="nameInput o" type="text" maxlength="30" placeholder="Player 2" />
+
+          <button id="startBtn" type="submit" data-i18n="tournament.startTournament">
             Play 4 games
           </button>
+        </form>
+
+        <div class="boardFrame">
+          <svg id="board" viewBox="0 0 900 900" width="600" height="600"></svg>
+        </div>
+      </section>
+
+      <section class="rightCol panel">
+        <div id="status"></div>
+        <p id="loopHint" class="loopHint" data-i18n="common.loopHint">
+          Measuring picks one mark in the loop at random and fixes it in one of
+          its two squares. Every mark linked to it then gets pushed to its other
+          square.
+        </p>
+        <button id="measureBtn" data-i18n="tournament.measure">Measure</button>
+        <ol id="measureSteps" class="measureSteps"></ol>
+
+        <div class="buttonRow">
           <button
             id="nextRoundBtn"
             class="isHidden"
@@ -39,35 +115,26 @@
           </button>
         </div>
 
-        <div id="status"></div>
-        <button id="measureBtn" data-i18n="tournament.measure">Measure</button>
-        <div id="scorePanel" class="isHidden"></div>
+        <div class="miniBoardArea">
+          <h2 data-i18n="common.board">Board</h2>
+          <div id="miniBoard" class="miniBoard"></div>
+        </div>
+      </section>
+    </main>
 
-        <div id="tournamentPanel" class="isHidden"></div>
-
-        <div id="moveLog"></div>
-
-        <div id="dataNote" data-i18n="tournament.dataNote">
+    <footer class="pageFooter">
+      <div id="dataNote" data-i18n="tournament.dataNote">
           Anonymous game data generated in this game may be saved in a way that
           cannot be linked to individual players and may later be analyzed in
           aggregate across different contexts. The purpose is to better
           understand the game experience and learning processes.
-        </div>
+      </div>
 
-        <div id="credits" data-i18n="common.credit">
+      <div id="credits" data-i18n="common.credit">
           © 2026 Abuzer Yakaryilmaz (University of Latvia; Latvian Quantum
           Initiative) with AI-assisted support (ChatGPT, OpenAI).
-        </div>
-      </section>
-
-      <section class="boardArea">
-        <svg id="board" viewBox="0 0 900 900" width="600" height="600"></svg>
-      </section>
-
-      <aside class="miniBoardArea">
-        <div id="miniBoard" class="miniBoard"></div>
-      </aside>
-    </main>
+      </div>
+    </footer>
 
     <script type="module" src="./js/tournament/main.js"></script>
   </body>

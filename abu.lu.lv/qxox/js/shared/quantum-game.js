@@ -46,8 +46,8 @@ function sleepStep(fn, delay) {
    Players
 ======================= */
 export var players = {
-  X: { name: "X", color: "purple", move: 0 },
-  O: { name: "O", color: "orange", move: 0 },
+  X: { name: "X", color: "#56B4E9", move: 0 },
+  O: { name: "O", color: "#E69F00", move: 0 },
 };
 export function setCurrentPlayer(player) {
   currentPlayer = player;
@@ -480,13 +480,15 @@ function setMiniClassical(id, symbol) {
 var nodes = {};
 var winOverlayGroup = null; // created on-demand for winning line highlights
 var edgeStore = {}; // edgeId -> {pathEl,labelEl,a,b,player,symbol,label}
+var edgeGlowEl = {}; // edgeId -> wide faint path under the edge (drawing only)
 var nodeMarks = {}; // nodeId -> array of {edgeId,symbol,label,textEl}
 var classicalValue = {}; // nodeId -> "X"/"O"/null
 var classicalTextEl = {}; // nodeId -> big text element
 
 var R = 80;
 var EDGE_CLEAR_PAD = 6;
-var EDGE_STROKE_WIDTH = 4;
+var EDGE_STROKE_WIDTH = 6;
+var EDGE_GLOW_WIDTH = 16;
 var SAMPLE_STEPS = 48;
 var MAX_TRIES = 40;
 
@@ -514,6 +516,8 @@ var positions = generatePositions();
    UI
 ======================= */
 export function updateStatus() {
+  updateTurnFeedback();
+
   if (!config.isActive()) {
     var statusElement = document.getElementById("status");
     if (statusElement) statusElement.textContent = "";
@@ -545,6 +549,40 @@ export function updateStatus() {
   document
     .getElementById("status")
     .setAttribute("data-player", gameOver ? "" : currentPlayer);
+}
+
+// Drawing only: tells the CSS whose turn it is and what state the game is in.
+//   body[data-turn]   "X" / "O" (the winner after a game, "" for a draw)
+//   body[data-phase]  "idle" / "play" / "measure" / "over"
+//   body[data-result] "X" / "O" / "both" / "draw" (only when over)
+function updateTurnFeedback() {
+  var body = document.body;
+  var nameX = document.getElementById("turnNameX");
+  var nameO = document.getElementById("turnNameO");
+  if (nameX) nameX.textContent = players.X.name;
+  if (nameO) nameO.textContent = players.O.name;
+
+  if (!config.isActive()) {
+    body.setAttribute("data-phase", "idle");
+    body.setAttribute("data-turn", "");
+    body.removeAttribute("data-result");
+    return;
+  }
+
+  if (gameOver) {
+    var wins = getWinningLines();
+    var hasX = wins.X.length > 0;
+    var hasO = wins.O.length > 0;
+    var result = hasX && hasO ? "both" : hasX ? "X" : hasO ? "O" : "draw";
+    body.setAttribute("data-phase", "over");
+    body.setAttribute("data-result", result);
+    body.setAttribute("data-turn", result === "X" || result === "O" ? result : "");
+    return;
+  }
+
+  body.setAttribute("data-phase", gameLocked ? "measure" : "play");
+  body.removeAttribute("data-result");
+  body.setAttribute("data-turn", currentPlayer);
 }
 
 function addMoveLog(key, params, englishParams) {
@@ -604,6 +642,60 @@ export function updateMoveLog() {
   }
 
   logEl.scrollTop = logEl.scrollHeight;
+
+  renderMeasureSteps();
+}
+
+/* =======================
+   Measurement steps (drawing only)
+   The same lines as the move log, shown one by one under Measure.
+======================= */
+var measureStepEntries = []; // {key, params, symbol}
+var collapsedHighlightId = null;
+
+function clearMeasureSteps() {
+  measureStepEntries = [];
+  setCollapsedHighlight(null);
+  renderMeasureSteps();
+}
+
+function addMeasureStep(key, params, symbol, collapsedCell) {
+  measureStepEntries.push({ key: key, params: params, symbol: symbol });
+  setCollapsedHighlight(collapsedCell || null);
+  renderMeasureSteps();
+}
+
+function renderMeasureSteps() {
+  var list = document.getElementById("measureSteps");
+  if (!list) return;
+  list.textContent = "";
+  for (var i = 0; i < measureStepEntries.length; i++) {
+    var entry = measureStepEntries[i];
+    var li = document.createElement("li");
+
+    var badge = document.createElement("span");
+    badge.className = "stepBadge " + (entry.symbol === "O" ? "o" : "x");
+    badge.textContent = String(i + 1);
+
+    var text = document.createElement("span");
+    text.className = "stepText";
+    text.textContent = t(entry.key, translateParams(entry.params));
+
+    li.appendChild(badge);
+    li.appendChild(text);
+    list.appendChild(li);
+  }
+}
+
+// The cell that collapsed in the current step gets a white outline.
+function setCollapsedHighlight(id) {
+  if (collapsedHighlightId && nodes[collapsedHighlightId]) {
+    nodes[collapsedHighlightId].circle.classList.remove("justCollapsed");
+  }
+  collapsedHighlightId = id;
+  if (id && nodes[id]) {
+    nodes[id].circle.classList.add("justCollapsed");
+  }
 }
 
 function showMeasureButton(show) {
@@ -646,6 +738,9 @@ function getWinningLines() {
 }
 
 function clearWinningHighlights() {
+  for (var nid in nodes) {
+    if (nodes[nid] && nodes[nid].circle) nodes[nid].circle.classList.remove("win");
+  }
   if (!winOverlayGroup) return;
   while (winOverlayGroup.firstChild)
     winOverlayGroup.removeChild(winOverlayGroup.firstChild);
@@ -664,6 +759,13 @@ function showWinningHighlights(lines) {
     svg.insertBefore(winOverlayGroup, svg.firstChild);
   }
   clearWinningHighlights();
+
+  for (var wi = 0; wi < lines.length; wi++) {
+    for (var wj = 0; wj < lines[wi].length; wj++) {
+      var wid = lines[wi][wj];
+      if (nodes[wid] && nodes[wid].circle) nodes[wid].circle.classList.add("win");
+    }
+  }
 
   function drawSegment(fromId, toId) {
     var pA = positions[fromId],
@@ -924,6 +1026,7 @@ export function resetAll() {
   autoPlayRunning = false;
 
   svg.innerHTML = "";
+  svg.classList.remove("loopWaiting");
   winOverlayGroup = null;
   nodes = {};
   edgesBetween = {};
@@ -948,6 +1051,10 @@ export function resetAll() {
     boardFinalEl.innerHTML = "";
   }
   edgeStore = {};
+  edgeGlowEl = {};
+  measureStepEntries = [];
+  collapsedHighlightId = null;
+  renderMeasureSteps();
   nodeMarks = {};
   classicalValue = {};
   classicalTextEl = {};
@@ -977,15 +1084,27 @@ export function resetAll() {
 export function createNodes() {
   for (var id in positions) {
     var p = positions[id];
-    var c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-    c.setAttribute("cx", p[0]);
-    c.setAttribute("cy", p[1]);
-    c.setAttribute("r", R);
+    // Square cell; R, MARGIN, STEP and positions are unchanged, so the
+    // curve maths still works. Edges are drawn under the squares.
+    var c = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+    c.setAttribute("x", p[0] - R);
+    c.setAttribute("y", p[1] - R);
+    c.setAttribute("width", 2 * R);
+    c.setAttribute("height", 2 * R);
+    c.setAttribute("rx", 10);
     c.setAttribute("class", "node");
     c.setAttribute("data-id", id);
     c.onclick = onNodeClick;
     svg.appendChild(c);
-    nodes[id] = { circle: c };
+
+    var lbl = document.createElementNS("http://www.w3.org/2000/svg", "text");
+    lbl.setAttribute("x", p[0] - R + 12);
+    lbl.setAttribute("y", p[1] - R + 28);
+    lbl.setAttribute("class", "nodeLabel");
+    lbl.textContent = id;
+    svg.appendChild(lbl);
+
+    nodes[id] = { circle: c, label: lbl };
   }
 }
 
@@ -1422,7 +1541,18 @@ function drawEdge(a, b, label) {
   path.setAttribute("stroke", players[currentPlayer].color);
   path.setAttribute("stroke-width", EDGE_STROKE_WIDTH);
   path.setAttribute("stroke-linecap", "round");
+  path.setAttribute("class", "edge");
   svg.insertBefore(path, svg.firstChild);
+
+  // Glow: same curve, wide and faint, directly under the main path
+  var glow = document.createElementNS("http://www.w3.org/2000/svg", "path");
+  glow.setAttribute("d", d);
+  glow.setAttribute("fill", "none");
+  glow.setAttribute("stroke", players[currentPlayer].color);
+  glow.setAttribute("stroke-width", EDGE_GLOW_WIDTH);
+  glow.setAttribute("stroke-linecap", "round");
+  glow.setAttribute("class", "edgeGlow");
+  svg.insertBefore(glow, path);
 
   var midP = quadPoint(s1, pc, s2, 0.5);
   var tt = document.createElementNS("http://www.w3.org/2000/svg", "text");
@@ -1435,6 +1565,7 @@ function drawEdge(a, b, label) {
   svg.appendChild(tt);
 
   var edgeId = key + "#" + idx + "#" + currentPlayer;
+  edgeGlowEl[edgeId] = glow;
 
   edgeStore[edgeId] = {
     pathEl: path,
@@ -1491,6 +1622,11 @@ function removeEdgeEverywhere(edgeId) {
     if (e.labelEl && e.labelEl.parentNode)
       e.labelEl.parentNode.removeChild(e.labelEl);
   } catch (err) {}
+  try {
+    var glowEl = edgeGlowEl[edgeId];
+    if (glowEl && glowEl.parentNode) glowEl.parentNode.removeChild(glowEl);
+  } catch (err) {}
+  delete edgeGlowEl[edgeId];
 
   // remove marks from both endpoints
   removeMarksByEdge(e.a, edgeId);
@@ -1607,18 +1743,29 @@ function highlightLoopEdges(edgeIds) {
   for (var i = 0; i < loopEdgeIds.length; i++) {
     var obj = edgeStore[loopEdgeIds[i]];
     if (obj && obj.pathEl) {
-      obj.pathEl.classList.add("loopEdge");
+      obj.pathEl.classList.add("loop");
+      if (obj.labelEl) obj.labelEl.classList.add("loop");
+      if (edgeGlowEl[loopEdgeIds[i]]) edgeGlowEl[loopEdgeIds[i]].classList.add("loop");
+      if (nodes[obj.a]) nodes[obj.a].circle.classList.add("loopCell");
+      if (nodes[obj.b]) nodes[obj.b].circle.classList.add("loopCell");
     }
   }
+  svg.classList.add("loopWaiting");
 }
 
 function clearLoopHighlight() {
   for (var i = 0; i < loopEdgeIds.length; i++) {
     var obj = edgeStore[loopEdgeIds[i]];
     if (obj && obj.pathEl) {
-      obj.pathEl.classList.remove("loopEdge");
+      obj.pathEl.classList.remove("loop");
+      if (obj.labelEl) obj.labelEl.classList.remove("loop");
     }
+    if (edgeGlowEl[loopEdgeIds[i]]) edgeGlowEl[loopEdgeIds[i]].classList.remove("loop");
   }
+  for (var nid in nodes) {
+    if (nodes[nid] && nodes[nid].circle) nodes[nid].circle.classList.remove("loopCell");
+  }
+  svg.classList.remove("loopWaiting");
   loopEdgeIds = [];
 }
 
@@ -1633,6 +1780,7 @@ function performMeasurementAnimated() {
 
   measurementRunning = true;
   document.getElementById("measureBtn").disabled = true;
+  clearMeasureSteps();
   updateStatus();
 
   // Ensure we have loop edges
@@ -1660,6 +1808,7 @@ function performMeasurementAnimated() {
   var currentMark = null;
 
   function finishMeasurementPass() {
+    setCollapsedHighlight(null);
     // After cascade, check if loop remains
     clearLoopHighlight();
     var cycle = detectAnyCycleGlobal();
@@ -1729,16 +1878,17 @@ function performMeasurementAnimated() {
     currentNode = nodeQueue[0];
 
     // If node isn't classical anymore (shouldn't happen), pop and continue
+    // (nothing changes on screen, so no pause)
     if (classicalValue[currentNode] === null) {
       nodeQueue.shift();
-      sleepStep(cascadeStep, MEASURE_STEP_MS);
+      sleepStep(cascadeStep, 0);
       return;
     }
 
-    // If no marks, pop and continue
+    // If no marks, pop and continue (nothing changes on screen, so no pause)
     if (nodeMarks[currentNode].length === 0) {
       nodeQueue.shift();
-      sleepStep(cascadeStep, MEASURE_STEP_MS);
+      sleepStep(cascadeStep, 0);
       return;
     }
 
@@ -1748,10 +1898,10 @@ function performMeasurementAnimated() {
     var sym2 = currentMark.symbol;
     var eObj = edgeStore[eId];
 
-    // If edge already gone, just remove mark and continue
+    // If edge already gone, just remove mark and continue (no pause)
     if (!eObj) {
       removeQuantumMarkObj(currentNode, currentMark);
-      sleepStep(cascadeStep, MEASURE_STEP_MS);
+      sleepStep(cascadeStep, 0);
       return;
     }
 
@@ -1768,6 +1918,12 @@ function performMeasurementAnimated() {
         cell: u,
         symbol: sym2,
       });
+      addMeasureStep(
+        "quantum.logCollapsedPropagated",
+        { cell: u, symbol: sym2 },
+        sym2,
+        u,
+      );
       updateMoveLog();
 
       // add u to queue
@@ -1777,6 +1933,12 @@ function performMeasurementAnimated() {
         cell: u,
         symbol: classicalValue[u],
       });
+      addMeasureStep(
+        "quantum.logAlreadyClassical",
+        { cell: u, symbol: classicalValue[u] },
+        classicalValue[u],
+        null,
+      );
       updateMoveLog();
     }
 
@@ -1814,6 +1976,12 @@ function performMeasurementAnimated() {
       to: edge.b,
       symbol: symbol,
     });
+    addMeasureStep(
+      "quantum.logMeasurementPicksEdge",
+      { label: edge.label, from: edge.a, to: edge.b, symbol: symbol },
+      symbol,
+      null,
+    );
     updateMoveLog();
 
     // Wait 0.5s then do the collapse
@@ -1823,6 +1991,12 @@ function performMeasurementAnimated() {
         cell: collapseNode,
         symbol: symbol,
       });
+      addMeasureStep(
+        "quantum.logCollapsed",
+        { cell: collapseNode, symbol: symbol },
+        symbol,
+        collapseNode,
+      );
       updateMoveLog();
 
       // remove chosen edge

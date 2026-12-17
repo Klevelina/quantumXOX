@@ -1,35 +1,112 @@
 /* =======================
    Tournament-only elements
+   (the series panel and the other shared parts are in layout.css)
 ======================= */
 
-/* "Go to next game" takes the place of the start button once the
-   tournament is running, so it uses the same primary style. */
+/* "Play 4 games" and "Go to next game" are the main action on this page,
+   so they use the same big turn-coloured key as Measure. */
+#startBtn,
 #nextRoundBtn {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #111;
-}
-#nextRoundBtn:hover {
-  background: #ffe07a;
-  border-color: #ffe07a;
+  min-height: 60px;
+  background: var(--turn);
+  box-shadow: 0 3px 0 var(--turn-dark);
+  color: #120D26;
+  font-family: var(--font-head);
+  font-size: 22px;
+  font-weight: 600;
 }
 
-/* Series score panel (left column) */
-#tournamentPanel {
-  padding: 14px 16px;
-  border: 2px solid var(--line);
-  border-radius: var(--radius);
+/* =======================
+   Name form: shown in place of the board until the series starts
+   (body[data-phase="idle"] is set by the page script)
+======================= */
+.nameForm {
+  display: none;
+  flex-direction: column;
+  gap: 16px;
+  width: 520px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 28px;
+  border: 4px solid var(--x);
   background: var(--panel);
+  clip-path: var(--notch);
   text-align: left;
-  font-size: 14px;
-  line-height: 1.7;
 }
-#tournamentPanel > strong:first-child {
-  font-family: var(--font-display);
+body[data-phase="idle"] .nameForm {
+  display: flex;
+}
+body[data-phase="idle"] .boardFrame,
+body[data-phase="idle"] .rightCol,
+body[data-phase="idle"] .leftCol {
+  display: none;
+}
+/* While names are typed, the turn switch shows them (no turn yet) */
+body[data-phase="idle"] .boardArea .turnSwitch {
+  visibility: visible;
+}
+body[data-phase="idle"] .turnState {
+  display: none;
+}
+
+.nameForm h2 {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.nameForm p {
+  margin: 0;
   font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted);
 }
-#tournamentPanel hr {
-  border: none;
-  border-top: 1px solid var(--line);
-  margin: 10px 0;
+.nameField {
+  margin-bottom: -10px; /* label sits close to its field */
+  font-size: 16px;
+  font-weight: 700;
+}
+.nameField.x {
+  color: var(--x);
+}
+.nameField.o {
+  color: var(--o);
+}
+.nameInput {
+  min-height: 50px;
+  box-sizing: border-box;
+  padding: 0 14px;
+  border: 3px solid var(--x);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 18px;
+}
+.nameInput.o {
+  border-color: var(--o);
+}
+.nameInput::placeholder {
+  color: var(--muted);
+  opacity: 0.8;
+}
+.nameInput:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
+}
+.nameForm #startBtn {
+  margin-top: 6px;
+  font-size: 24px;
+}
+
+@media (max-width: 900px) {
+  .nameForm {
+    width: 100%;
+    max-width: 560px;
+    padding: 20px;
+  }
+  .nameForm h2 {
+    font-size: 22px;
+  }
 }

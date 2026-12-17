@@ -1,3 +1,44 @@
+/* =======================
+   Design tokens (the only set of tokens: every other CSS file uses these)
+======================= */
+:root {
+  --bg: #17112E;          /* page background (deep violet) */
+  --panel: #0F0A22;       /* panels */
+  --panel-line: #2E2457;  /* panel border, cells, buttons */
+  --raise: #43367F;       /* 1px top highlight on raised things */
+  --shadow: #0B0818;      /* hard 3px bottom edge on raised things */
+  --inactive: #241B45;    /* inactive half of the turn switch */
+  --shape-off: #3B2E6E;   /* inactive big side shape */
+  --text: #F2F2F4;
+  --muted: #A9ADB8;       /* secondary text: NEUTRAL grey, not lavender */
+  --x: #56B4E9;           /* blue, colour-blind safe with orange */
+  --x-dark: #2B7FAF;
+  --x-tint: #24456A;
+  --o: #E69F00;
+  --o-dark: #A26B00;
+  --o-tint: #5A4220;
+  --turn: var(--x);       /* switched by body[data-turn] below */
+  --turn-dark: var(--x-dark);
+  --notch: polygon(14px 0, 100% 0, 100% calc(100% - 14px), calc(100% - 14px) 100%, 0 100%, 0 14px);
+  --font-head: "Rubik", system-ui, sans-serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+body[data-turn="O"] { --turn: var(--o); --turn-dark: var(--o-dark); }
+
+/* Base type: body text in Atkinson, headings in Rubik 600, mixed case */
+body {
+  font-family: var(--font-body);
+  font-size: 16px;
+  background: var(--bg);
+  color: var(--text);
+}
+h1,
+h2,
+h3 {
+  font-family: var(--font-head);
+  font-weight: 600;
+}
+
 .invisible {
   visibility: hidden;
 }
@@ -6,65 +47,126 @@
   display: none;
 }
 
+/* Visually hidden, still read by screen readers */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* =======================
+   Language select (menu and game pages)
+======================= */
 .languageControl {
   display: flex;
   justify-content: flex-end;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   margin: 10px 16px;
-  font-size: 14px;
+  font-size: 16px;
+  font-weight: 600;
+  color: var(--muted);
 }
 
 .languageControl select {
-  min-height: 40px;
-  padding: 6px 10px;
-  font: inherit;
+  min-height: 48px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 12px;
+  background: var(--panel-line);
+  box-shadow: inset 0 1px 0 var(--raise), 0 3px 0 var(--shadow);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 17px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.languageControl select option {
+  background: var(--panel);
+  color: var(--text);
+}
+.languageControl select:focus-visible {
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
 }
 
 /* =======================
-   Top bar on game pages: back to menu (left), language (right)
+   Header on game pages: menu key (left), title (centre), language (right)
 ======================= */
 .topBar {
-  display: flex;
-  justify-content: space-between;
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 12px;
-  margin: 10px 16px;
+  margin: 0;
+}
+.topBar .backLink {
+  justify-self: start;
 }
 .topBar .languageControl {
+  justify-self: end;
   margin: 0;
 }
 
+.gameTitle {
+  margin: 0;
+  font-family: var(--font-head);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+}
+.logoX {
+  color: var(--x);
+}
+.logoO {
+  color: var(--o);
+}
+
+/* "Menu" key: raised like the other buttons */
 .backLink {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
+  gap: 10px;
+  min-height: 48px;
   box-sizing: border-box;
-  padding: 0 16px;
-  border: 2px solid #555;
-  border-radius: 999px;
-  background: #1b1b1b;
-  color: #eee;
-  font-size: 14px;
-  font-weight: 600;
+  padding: 0 20px 0 16px;
+  border-radius: 12px;
+  background: var(--panel-line);
+  box-shadow: inset 0 1px 0 var(--raise), 0 3px 0 var(--shadow);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 18px;
+  font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  transition: border-color 0.15s ease;
 }
-/* Arrow added here so the translated text stays plain */
+/* Chevron drawn here so the translated text stays plain */
 .backLink::before {
-  content: "←";
-  font-size: 16px;
-  line-height: 1;
+  content: "";
+  width: 9px;
+  height: 9px;
+  margin-left: 4px;
+  border-left: 3px solid currentColor;
+  border-bottom: 3px solid currentColor;
+  transform: rotate(45deg);
+}
+.backLink:active {
+  transform: translateY(2px);
 }
 .backLink:focus-visible {
-  outline: 3px solid #ffd54a;
-  outline-offset: 2px;
+  outline: 3px solid var(--text);
+  outline-offset: 3px;
 }
 @media (hover: hover) {
   .backLink:hover {
-    border-color: #888;
+    filter: brightness(1.15);
   }
 }
 
@@ -103,5 +205,75 @@ select,
     overflow: hidden;
     clip: rect(0 0 0 0);
     white-space: nowrap;
+  }
+}
+
+/* =======================
+   Big side shapes (X left, O right), behind everything.
+   The player whose turn it is gets the big lit shape.
+======================= */
+.sideShape {
+  position: fixed;
+  top: 170px;
+  width: 620px;
+  height: 620px;
+  z-index: 0;
+  pointer-events: none;
+  color: var(--shape-off);
+  transform: scale(0.72);
+  transition:
+    transform 0.65s cubic-bezier(0.45, 0, 0.25, 1),
+    color 0.65s ease;
+}
+.sideShape polygon {
+  transition: fill 0.65s ease;
+}
+.sideX {
+  left: -230px;
+  transform-origin: left center;
+}
+.sideO {
+  right: -230px;
+  transform-origin: right center;
+}
+body[data-turn="X"] .sideX,
+body:not([data-turn]) .sideX {
+  color: var(--x);
+  transform: scale(1);
+}
+body[data-turn="X"] .sideO {
+  color: var(--shape-off);
+  transform: scale(0.72);
+}
+body[data-turn="O"] .sideO {
+  color: var(--o);
+  transform: scale(1);
+}
+body[data-turn="O"] .sideX {
+  color: var(--shape-off);
+  transform: scale(0.72);
+}
+/* Start menu: both shapes lit */
+body.menuPage .sideX {
+  color: var(--x);
+  transform: scale(1);
+}
+body.menuPage .sideO {
+  color: var(--o);
+  transform: scale(1);
+}
+@media (max-width: 1000px) {
+  .sideShape {
+    display: none;
+  }
+}
+
+/* =======================
+   Reduced motion: every transition and animation off
+======================= */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
   }
 }
