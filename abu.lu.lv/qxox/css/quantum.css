@@ -144,17 +144,6 @@ body[data-turn="O"] .node.selected {
   }
 }
 
-/* =======================
-   Mini 3x3 board (right column)
-   Clicking a cell picks the same square as on the big board.
-======================= */
-.miniBoard {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
-  width: 100%;
-  box-sizing: border-box;
-}
 .mbCell {
   position: relative; /* corner quantum marks */
   min-height: 52px;

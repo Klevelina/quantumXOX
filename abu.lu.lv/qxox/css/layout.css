@@ -99,14 +99,14 @@ body[data-phase="idle"] .turnSwitch {
 body[data-turn="X"] .turnHalf.x,
 body[data-result="both"] .turnHalf.x {
   background: var(--x);
-  color: #120D26;
+  color: #120d26;
   transform: translateY(-1px);
   box-shadow: 0 3px 0 var(--x-dark);
 }
 body[data-turn="O"] .turnHalf.o,
 body[data-result="both"] .turnHalf.o {
   background: var(--o);
-  color: #120D26;
+  color: #120d26;
   transform: translateY(-1px);
   box-shadow: 0 3px 0 var(--o-dark);
 }
@@ -185,13 +185,6 @@ body[data-result="draw"] .turnState .stDraw {
   flex-direction: column;
   gap: 8px;
 }
-.rightCol .miniBoardArea {
-  margin-top: 6px;
-}
-.rightCol .miniBoardArea h2 {
-  margin: 0 0 8px;
-  font-size: 18px;
-}
 
 /* Status / instruction */
 #status {
@@ -261,9 +254,16 @@ body[data-result="draw"] .turnState .stDraw {
   width: 26px;
   height: 26px;
   background: var(--x);
-  color: #120D26;
+  color: #120d26;
   font-weight: 700;
-  clip-path: polygon(5px 0, 100% 0, 100% calc(100% - 5px), calc(100% - 5px) 100%, 0 100%, 0 5px);
+  clip-path: polygon(
+    5px 0,
+    100% 0,
+    100% calc(100% - 5px),
+    calc(100% - 5px) 100%,
+    0 100%,
+    0 5px
+  );
 }
 .stepBadge.o {
   background: var(--o);
@@ -392,7 +392,9 @@ button {
   border: none;
   border-radius: 12px;
   background: var(--panel-line);
-  box-shadow: inset 0 1px 0 var(--raise), 0 3px 0 var(--shadow);
+  box-shadow:
+    inset 0 1px 0 var(--raise),
+    0 3px 0 var(--shadow);
   color: var(--text);
   font-family: var(--font-body);
   font-size: 16px;
@@ -432,7 +434,7 @@ button:disabled {
   min-height: 60px;
   background: var(--turn);
   box-shadow: 0 3px 0 var(--turn-dark);
-  color: #120D26;
+  color: #120d26;
   font-family: var(--font-head);
   font-size: 24px;
   font-weight: 600;
