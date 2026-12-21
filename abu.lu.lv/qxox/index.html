@@ -1,82 +1,448 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
     <title data-i18n="menu.title">Quantum Tic-Tac-Toe</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rubik:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rubik:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
 
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/menu.css">
-</head>
-<body class="menuPage">
-    <svg class="sideShape sideX" aria-hidden="true" viewBox="0 0 700 700"><defs><pattern id="dith" width="8" height="8" patternUnits="userSpaceOnUse"><rect width="4" height="4" fill="#0B0818"></rect><rect x="4" y="4" width="4" height="4" fill="#0B0818"></rect></pattern></defs><polygon points="84,54 194,54 646,656 536,656" fill="#0B0818"></polygon><polygon points="526,54 636,54 184,656 74,656" fill="#0B0818"></polygon><polygon points="60,36 170,36 622,638 512,638" fill="currentColor" opacity="0.8"></polygon><polygon points="60,36 170,36 341,263" fill="currentColor" opacity="1"></polygon><polygon points="512,36 622,36 170,638 60,638" fill="currentColor" opacity="0.6"></polygon><polygon points="512,36 622,36 400,331" fill="currentColor" opacity="0.85"></polygon><polygon points="512,36 622,36 170,638 60,638" fill="url(#dith)" opacity="0.6"></polygon><polygon points="60,36 170,36 622,638 512,638" fill="url(#dith)" opacity="0.25"></polygon></svg>
-    <svg class="sideShape sideO" aria-hidden="true" viewBox="0 0 700 700"><polygon points="667,494 488,673 435,544 538,441" fill="#0B0818" opacity="1"></polygon><polygon points="488,673 236,673 289,544 435,544" fill="#0B0818" opacity="1"></polygon><polygon points="236,673 57,494 186,441 289,544" fill="#0B0818" opacity="1"></polygon><polygon points="57,494 57,242 186,295 186,441" fill="#0B0818" opacity="1"></polygon><polygon points="57,242 236,63 289,192 186,295" fill="#0B0818" opacity="1"></polygon><polygon points="236,63 488,63 435,192 289,192" fill="#0B0818" opacity="1"></polygon><polygon points="488,63 667,242 538,295 435,192" fill="#0B0818" opacity="1"></polygon><polygon points="667,242 667,494 538,441 538,295" fill="#0B0818" opacity="1"></polygon><polygon points="655,476 476,655 423,526 526,423" fill="currentColor" opacity="0.55"></polygon><polygon points="476,655 224,655 277,526 423,526" fill="currentColor" opacity="0.7"></polygon><polygon points="224,655 45,476 174,423 277,526" fill="currentColor" opacity="0.85"></polygon><polygon points="45,476 45,224 174,277 174,423" fill="currentColor" opacity="1"></polygon><polygon points="45,224 224,45 277,174 174,277" fill="currentColor" opacity="0.9"></polygon><polygon points="224,45 476,45 423,174 277,174" fill="currentColor" opacity="0.75"></polygon><polygon points="476,45 655,224 526,277 423,174" fill="currentColor" opacity="0.6"></polygon><polygon points="655,224 655,476 526,423 526,277" fill="currentColor" opacity="0.5"></polygon><polygon points="655,476 476,655 423,526 526,423" fill="url(#dith)" opacity="0.55"></polygon><polygon points="224,45 476,45 423,174 277,174" fill="url(#dith)" opacity="0.55"></polygon><polygon points="476,45 655,224 526,277 423,174" fill="url(#dith)" opacity="0.55"></polygon><polygon points="655,224 655,476 526,423 526,277" fill="url(#dith)" opacity="0.55"></polygon></svg>
-
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/menu.css" />
+  </head>
+  <body class="menuPage">
+    <svg class="sideShape sideX" aria-hidden="true" viewBox="0 0 700 700">
+      <defs>
+        <pattern id="dith" width="8" height="8" patternUnits="userSpaceOnUse">
+          <rect width="4" height="4" fill="#0B0818"></rect>
+          <rect x="4" y="4" width="4" height="4" fill="#0B0818"></rect>
+        </pattern>
+      </defs>
+      <polygon points="84,54 194,54 646,656 536,656" fill="#0B0818"></polygon>
+      <polygon points="526,54 636,54 184,656 74,656" fill="#0B0818"></polygon>
+      <polygon
+        points="60,36 170,36 622,638 512,638"
+        fill="currentColor"
+        opacity="0.8"
+      ></polygon>
+      <polygon
+        points="60,36 170,36 341,263"
+        fill="currentColor"
+        opacity="1"
+      ></polygon>
+      <polygon
+        points="512,36 622,36 170,638 60,638"
+        fill="currentColor"
+        opacity="0.6"
+      ></polygon>
+      <polygon
+        points="512,36 622,36 400,331"
+        fill="currentColor"
+        opacity="0.85"
+      ></polygon>
+      <polygon
+        points="512,36 622,36 170,638 60,638"
+        fill="url(#dith)"
+        opacity="0.6"
+      ></polygon>
+      <polygon
+        points="60,36 170,36 622,638 512,638"
+        fill="url(#dith)"
+        opacity="0.25"
+      ></polygon>
+    </svg>
+    <svg class="sideShape sideO" aria-hidden="true" viewBox="0 0 700 700">
+      <polygon
+        points="667,494 488,673 435,544 538,441"
+        fill="#0B0818"
+        opacity="1"
+      ></polygon>
+      <polygon
+        points="488,673 236,673 289,544 435,544"
+        fill="#0B0818"
+        opacity="1"
+      ></polygon>
+      <polygon
+        points="236,673 57,494 186,441 289,544"
+        fill="#0B0818"
+        opacity="1"
+      ></polygon>
+      <polygon
+        points="57,494 57,242 186,295 186,441"
+        fill="#0B0818"
+        opacity="1"
+      ></polygon>
+      <polygon
+        points="57,242 236,63 289,192 186,295"
+        fill="#0B0818"
+        opacity="1"
+      ></polygon>
+      <polygon
+        points="236,63 488,63 435,192 289,192"
+        fill="#0B0818"
+        opacity="1"
+      ></polygon>
+      <polygon
+        points="488,63 667,242 538,295 435,192"
+        fill="#0B0818"
+        opacity="1"
+      ></polygon>
+      <polygon
+        points="667,242 667,494 538,441 538,295"
+        fill="#0B0818"
+        opacity="1"
+      ></polygon>
+      <polygon
+        points="655,476 476,655 423,526 526,423"
+        fill="currentColor"
+        opacity="0.55"
+      ></polygon>
+      <polygon
+        points="476,655 224,655 277,526 423,526"
+        fill="currentColor"
+        opacity="0.7"
+      ></polygon>
+      <polygon
+        points="224,655 45,476 174,423 277,526"
+        fill="currentColor"
+        opacity="0.85"
+      ></polygon>
+      <polygon
+        points="45,476 45,224 174,277 174,423"
+        fill="currentColor"
+        opacity="1"
+      ></polygon>
+      <polygon
+        points="45,224 224,45 277,174 174,277"
+        fill="currentColor"
+        opacity="0.9"
+      ></polygon>
+      <polygon
+        points="224,45 476,45 423,174 277,174"
+        fill="currentColor"
+        opacity="0.75"
+      ></polygon>
+      <polygon
+        points="476,45 655,224 526,277 423,174"
+        fill="currentColor"
+        opacity="0.6"
+      ></polygon>
+      <polygon
+        points="655,224 655,476 526,423 526,277"
+        fill="currentColor"
+        opacity="0.5"
+      ></polygon>
+      <polygon
+        points="655,476 476,655 423,526 526,423"
+        fill="url(#dith)"
+        opacity="0.55"
+      ></polygon>
+      <polygon
+        points="224,45 476,45 423,174 277,174"
+        fill="url(#dith)"
+        opacity="0.55"
+      ></polygon>
+      <polygon
+        points="476,45 655,224 526,277 423,174"
+        fill="url(#dith)"
+        opacity="0.55"
+      ></polygon>
+      <polygon
+        points="655,224 655,476 526,423 526,277"
+        fill="url(#dith)"
+        opacity="0.55"
+      ></polygon>
+    </svg>
 
     <header class="menuHeader">
-        <div class="languageControl">
-            <label for="languageSelect" data-i18n="common.language">
-                Language
-            </label>
+      <div class="languageControl">
+        <label for="languageSelect" data-i18n="common.language">
+          Language
+        </label>
 
-            <select id="languageSelect"></select>
-        </div>
+        <select id="languageSelect"></select>
+      </div>
     </header>
 
     <main class="wrap">
+      <div class="menuTitle">
+        <svg
+          class="menuLogo"
+          width="170"
+          height="64"
+          viewBox="0 0 104 40"
+          aria-hidden="true"
+        >
+          <path
+            d="M6 7 Q17 19 30 33 M29 6 Q18 20 7 34"
+            stroke="#56B4E9"
+            stroke-width="6.5"
+            stroke-linecap="round"
+            fill="none"
+          ></path>
+          <path
+            d="M52 6 C64 5 69 14 68 21 C67 30 59 35 51 34 C42 33 36 26 37 18 C38 11 44 6 54 7"
+            stroke="#E69F00"
+            stroke-width="6"
+            stroke-linecap="round"
+            fill="none"
+          ></path>
+          <path
+            d="M76 8 Q87 20 99 32 M98 7 Q88 19 77 33"
+            stroke="#56B4E9"
+            stroke-width="6.5"
+            stroke-linecap="round"
+            fill="none"
+          ></path>
+        </svg>
+        <h1 data-i18n="menu.title">Quantum Tic-Tac-Toe</h1>
+      </div>
 
-        <div class="menuTitle">
-            <svg class="menuLogo" width="170" height="64" viewBox="0 0 104 40" aria-hidden="true"><path d="M6 7 Q17 19 30 33 M29 6 Q18 20 7 34" stroke="#56B4E9" stroke-width="6.5" stroke-linecap="round" fill="none"></path><path d="M52 6 C64 5 69 14 68 21 C67 30 59 35 51 34 C42 33 36 26 37 18 C38 11 44 6 54 7" stroke="#E69F00" stroke-width="6" stroke-linecap="round" fill="none"></path><path d="M76 8 Q87 20 99 32 M98 7 Q88 19 77 33" stroke="#56B4E9" stroke-width="6.5" stroke-linecap="round" fill="none"></path></svg>
-            <h1 data-i18n="menu.title">
-                Quantum Tic-Tac-Toe
-            </h1>
+      <section class="choose" aria-labelledby="chooseHeading">
+        <h2 id="chooseHeading" data-i18n="menu.chooseGame">Choose a game</h2>
+
+        <div class="links">
+          <a class="gameCard" href="classic.php.html">
+            <span class="cardIcon"
+              ><svg
+                width="130"
+                height="130"
+                viewBox="0 0 130 130"
+                aria-hidden="true"
+              >
+                <g stroke="#43367F" stroke-width="5" stroke-linecap="round">
+                  <path
+                    d="M45 8 L44 122 M86 9 L87 121 M8 45 L122 44 M9 86 L121 87"
+                  ></path>
+                </g>
+                <path
+                  d="M14 14 L36 36 M36 14 L14 36"
+                  stroke="#56B4E9"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                ></path>
+                <circle
+                  cx="66"
+                  cy="66"
+                  r="12"
+                  stroke="#E69F00"
+                  stroke-width="6"
+                  fill="none"
+                ></circle>
+                <path
+                  d="M95 95 L117 117 M117 95 L95 117"
+                  stroke="#56B4E9"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                ></path>
+                <path
+                  d="M95 14 L117 36 M117 14 L95 36"
+                  stroke="#56B4E9"
+                  stroke-width="7"
+                  stroke-linecap="round"
+                  opacity="0.35"
+                ></path></svg
+            ></span>
+            <span class="cardName" data-i18n="menu.classic"
+              >Classic Tic-Tac-Toe</span
+            >
+            <span class="cardDesc" data-i18n="menu.classicDesc"
+              >The game you know from paper. Each turn you put down one X or one
+              O.</span
+            >
+          </a>
+
+          <a class="gameCard quantumCard" href="quantum.php.html">
+            <span class="cardIcon"
+              ><svg
+                width="200"
+                height="130"
+                viewBox="0 0 200 130"
+                aria-hidden="true"
+              >
+                <rect
+                  x="10"
+                  y="35"
+                  width="60"
+                  height="60"
+                  rx="8"
+                  fill="#2E2457"
+                ></rect>
+                <rect
+                  x="130"
+                  y="35"
+                  width="60"
+                  height="60"
+                  rx="8"
+                  fill="#2E2457"
+                ></rect>
+                <path
+                  d="M72 52 Q100 22 128 52"
+                  stroke="#56B4E9"
+                  stroke-width="12"
+                  fill="none"
+                  opacity="0.22"
+                  stroke-linecap="round"
+                ></path>
+                <path
+                  d="M72 52 Q100 22 128 52"
+                  stroke="#56B4E9"
+                  stroke-width="5"
+                  fill="none"
+                  stroke-linecap="round"
+                ></path>
+                <path
+                  d="M72 80 Q100 110 128 80"
+                  stroke="#E69F00"
+                  stroke-width="12"
+                  fill="none"
+                  opacity="0.22"
+                  stroke-linecap="round"
+                ></path>
+                <path
+                  d="M72 80 Q100 110 128 80"
+                  stroke="#E69F00"
+                  stroke-width="5"
+                  fill="none"
+                  stroke-linecap="round"
+                ></path>
+                <text
+                  x="40"
+                  y="72"
+                  text-anchor="middle"
+                  font-family="Atkinson Hyperlegible, sans-serif"
+                  font-weight="700"
+                  font-size="20"
+                  fill="#56B4E9"
+                >
+                  x1
+                </text>
+                <text
+                  x="160"
+                  y="72"
+                  text-anchor="middle"
+                  font-family="Atkinson Hyperlegible, sans-serif"
+                  font-weight="700"
+                  font-size="20"
+                  fill="#E69F00"
+                >
+                  o1
+                </text>
+                <text
+                  x="100"
+                  y="30"
+                  text-anchor="middle"
+                  font-family="Atkinson Hyperlegible, sans-serif"
+                  font-weight="700"
+                  font-size="15"
+                  fill="#56B4E9"
+                >
+                  x1
+                </text>
+                <text
+                  x="100"
+                  y="112"
+                  text-anchor="middle"
+                  font-family="Atkinson Hyperlegible, sans-serif"
+                  font-weight="700"
+                  font-size="15"
+                  fill="#E69F00"
+                >
+                  o1
+                </text>
+              </svg></span
+            >
+            <span class="cardName" data-i18n="menu.quantum"
+              >Quantum Tic-Tac-Toe</span
+            >
+            <span class="cardDesc" data-i18n="menu.quantumDesc"
+              >Your mark goes into two squares at once. When the links close a
+              loop, you measure to see where the marks really land.</span
+            >
+          </a>
+
+          <a class="gameCard tournamentCard" href="tournament.php.html">
+            <span class="cardIcon"
+              ><svg
+                width="200"
+                height="130"
+                viewBox="0 0 200 130"
+                aria-hidden="true"
+              >
+                <g
+                  font-family="Rubik, sans-serif"
+                  font-size="22"
+                  text-anchor="middle"
+                >
+                  <rect
+                    x="12"
+                    y="40"
+                    width="38"
+                    height="50"
+                    fill="#56B4E9"
+                  ></rect>
+                  <text x="31" y="74" fill="#120D26">1</text>
+                  <rect
+                    x="58"
+                    y="40"
+                    width="38"
+                    height="50"
+                    fill="#E69F00"
+                  ></rect>
+                  <text x="77" y="74" fill="#120D26">2</text>
+                  <rect
+                    x="104"
+                    y="40"
+                    width="38"
+                    height="50"
+                    fill="#2E2457"
+                  ></rect>
+                  <text x="123" y="74" fill="#A9ADB8">3</text>
+                  <rect
+                    x="150"
+                    y="40"
+                    width="38"
+                    height="50"
+                    fill="#2E2457"
+                  ></rect>
+                  <text x="169" y="74" fill="#A9ADB8">4</text>
+                </g>
+                <path
+                  d="M12 102 L188 102"
+                  stroke="#43367F"
+                  stroke-width="4"
+                  stroke-dasharray="6 6"
+                ></path></svg
+            ></span>
+            <span class="cardName" data-i18n="menu.tournament"
+              >Quantum Tic-Tac-Toe Tournament</span
+            >
+            <span class="cardDesc" data-i18n="menu.tournamentDesc"
+              >Enter both names and play 4 games in a row. The points add up
+              across the whole series.</span
+            >
+          </a>
         </div>
-
-        <section class="choose" aria-labelledby="chooseHeading">
-            <h2 id="chooseHeading" data-i18n="menu.chooseGame">
-                Choose a game
-            </h2>
-
-            <div class="links">
-                <a class="gameCard" href="classic.php.html">
-                    <span class="cardIcon"><svg width="130" height="130" viewBox="0 0 130 130" aria-hidden="true"><g stroke="#43367F" stroke-width="5" stroke-linecap="round"><path d="M45 8 L44 122 M86 9 L87 121 M8 45 L122 44 M9 86 L121 87"></path></g><path d="M14 14 L36 36 M36 14 L14 36" stroke="#56B4E9" stroke-width="7" stroke-linecap="round"></path><circle cx="66" cy="66" r="12" stroke="#E69F00" stroke-width="6" fill="none"></circle><path d="M95 95 L117 117 M117 95 L95 117" stroke="#56B4E9" stroke-width="7" stroke-linecap="round"></path><path d="M95 14 L117 36 M117 14 L95 36" stroke="#56B4E9" stroke-width="7" stroke-linecap="round" opacity="0.35"></path></svg></span>
-                    <span class="cardName" data-i18n="menu.classic">Classic Tic-Tac-Toe</span>
-                    <span class="cardDesc" data-i18n="menu.classicDesc">The game you know from paper. Each turn you put down one X or one O.</span>
-                </a>
-
-                <a class="gameCard quantumCard" href="quantum.php.html">
-                    <span class="cardIcon"><svg width="200" height="130" viewBox="0 0 200 130" aria-hidden="true"><rect x="10" y="35" width="60" height="60" rx="8" fill="#2E2457"></rect><rect x="130" y="35" width="60" height="60" rx="8" fill="#2E2457"></rect><path d="M72 52 Q100 22 128 52" stroke="#56B4E9" stroke-width="12" fill="none" opacity="0.22" stroke-linecap="round"></path><path d="M72 52 Q100 22 128 52" stroke="#56B4E9" stroke-width="5" fill="none" stroke-linecap="round"></path><path d="M72 80 Q100 110 128 80" stroke="#E69F00" stroke-width="12" fill="none" opacity="0.22" stroke-linecap="round"></path><path d="M72 80 Q100 110 128 80" stroke="#E69F00" stroke-width="5" fill="none" stroke-linecap="round"></path><text x="40" y="72" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="20" fill="#56B4E9">x1</text><text x="160" y="72" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="20" fill="#E69F00">o1</text><text x="100" y="30" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="15" fill="#56B4E9">x1</text><text x="100" y="112" text-anchor="middle" font-family="Atkinson Hyperlegible, sans-serif" font-weight="700" font-size="15" fill="#E69F00">o1</text></svg></span>
-                    <span class="cardName" data-i18n="menu.quantum">Quantum Tic-Tac-Toe</span>
-                    <span class="cardDesc" data-i18n="menu.quantumDesc">Your mark goes into two squares at once. When the links close a loop, you measure to see where the marks really land.</span>
-                </a>
-
-                <a class="gameCard tournamentCard" href="tournament.php.html">
-                    <span class="cardIcon"><svg width="200" height="130" viewBox="0 0 200 130" aria-hidden="true"><g font-family="Rubik, sans-serif" font-size="22" text-anchor="middle"><rect x="12" y="40" width="38" height="50" fill="#56B4E9"></rect><text x="31" y="74" fill="#120D26">1</text><rect x="58" y="40" width="38" height="50" fill="#E69F00"></rect><text x="77" y="74" fill="#120D26">2</text><rect x="104" y="40" width="38" height="50" fill="#2E2457"></rect><text x="123" y="74" fill="#A9ADB8">3</text><rect x="150" y="40" width="38" height="50" fill="#2E2457"></rect><text x="169" y="74" fill="#A9ADB8">4</text></g><path d="M12 102 L188 102" stroke="#43367F" stroke-width="4" stroke-dasharray="6 6"></path></svg></span>
-                    <span class="cardName" data-i18n="menu.tournament">Quantum Tic-Tac-Toe Tournament</span>
-                    <span class="cardDesc" data-i18n="menu.tournamentDesc">Enter both names and play 4 games in a row. The points add up across the whole series.</span>
-                </a>
-            </div>
-        </section>
-
+      </section>
     </main>
 
     <footer class="menuFooter">
-        <div data-i18n="common.credit">
-            © 2026 Abuzer Yakaryilmaz (University of Latvia; Latvian Quantum
-            Initiative) with AI-assisted support (ChatGPT, OpenAI).
-        </div>
+      <div data-i18n="common.credit">
+        © 2026 Abuzer Yakaryilmaz, Evelīna Šadurska, Klints Legranžs (University
+        of Latvia; Latvian Quantum Initiative) with AI-assisted support
+        (ChatGPT, OpenAI).
+      </div>
     </footer>
 
     <script type="module">
-        import { applyTranslations } from "./js/i18n/i18n.js";
+      import { applyTranslations } from "./js/i18n/i18n.js";
 
-        applyTranslations();
+      applyTranslations();
     </script>
-
-</body>
+  </body>
 </html>

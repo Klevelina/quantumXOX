@@ -29,14 +29,18 @@ export const translations = {
     vs: ["vs", "pret", "vs"],
     language: ["Language", "Valoda", "Dil"],
     credit: [
-      "© 2026 Abuzer Yakaryilmaz\n(University of Latvia; Latvian Quantum Initiative)\nwith AI-assisted support (ChatGPT, OpenAI).",
-      "© 2026 Abuzer Yakaryılmaz\n(Latvijas Universitāte; Latvian Quantum Initiative)\nIzstrāde ar mākslīgā intelekta atbalstu: ChatGPT (OpenAI).",
-      "© 2026 Abuzer Yakaryılmaz\n(Letonya Üniversitesi; Latvian Quantum Initiative)\nYapay destekli geliştirme: ChatGPT (OpenAI).",
+      "© 2026 Abuzer Yakaryilmaz, Evelīna Šadurska, Klints Legranžs\n(University of Latvia; Latvian Quantum Initiative)\nwith AI-assisted support (ChatGPT, OpenAI) and (Claude, Anthropic).",
+      "© 2026 Abuzer Yakaryılmaz, Evelīna Šadurska, Klints Legranžs\n(Latvijas Universitāte; Latvian Quantum Initiative)\nIzstrāde ar mākslīgā intelekta atbalstu: ChatGPT (OpenAI) un Claude (Anthropic).",
+      "© 2026 Abuzer Yakaryılmaz, Evelīna Šadurska, Klints Legranžs\n(Letonya Üniversitesi; Latvian Quantum Initiative)\nYapay destekli geliştirme: ChatGPT (OpenAI) ve Claude (Anthropic).",
     ],
   },
 
   menu: {
-    title: ["Quantum Tic-Tac-Toe", "Kvantiskais Tic-Tac-Toe", "Kuantum Tic-Tac-Toe"],
+    title: [
+      "Quantum Tic-Tac-Toe",
+      "Kvantiskais Tic-Tac-Toe",
+      "Kuantum Tic-Tac-Toe",
+    ],
     chooseGame: ["Choose a game", "Izvēlieties spēli", "Bir oyun seçin"],
     classicDesc: [
       "The game you know from paper. Each turn you put down one X or one O.",
@@ -53,8 +57,16 @@ export const translations = {
       "Ievadiet abus vārdus un izspēlējiet 4 spēles pēc kārtas. Punkti tiek saskaitīti visas sērijas garumā.",
       "İki ismi de girin ve art arda 4 oyun oynayın. Puanlar tüm seri boyunca toplanır.",
     ],
-    classic: ["Classic Tic-Tac-Toe", "Klasiskais Tic-Tac-Toe", "Klasik Tic-Tac-Toe"],
-    quantum: ["Quantum Tic-Tac-Toe", "Kvantiskais Tic-Tac-Toe", "Kuantum Tic-Tac-Toe"],
+    classic: [
+      "Classic Tic-Tac-Toe",
+      "Klasiskais Tic-Tac-Toe",
+      "Klasik Tic-Tac-Toe",
+    ],
+    quantum: [
+      "Quantum Tic-Tac-Toe",
+      "Kvantiskais Tic-Tac-Toe",
+      "Kuantum Tic-Tac-Toe",
+    ],
     tournament: [
       "Quantum Tic-Tac-Toe Tournament",
       "Kvantiskā Tic-Tac-Toe turnīrs",
@@ -68,14 +80,22 @@ export const translations = {
       "Klasiskais Tic-Tac-Toe (XOX)",
       "Klasik Tic-Tac-Toe (XOX)",
     ],
-    title: ["Classic Tic-Tac-Toe", "Klasiskais Tic-Tac-Toe", "Klasik Tic-Tac-Toe"],
+    title: [
+      "Classic Tic-Tac-Toe",
+      "Klasiskais Tic-Tac-Toe",
+      "Klasik Tic-Tac-Toe",
+    ],
     playersLabel: ["Players:", "Spēlētāji:", "Oyuncular:"],
     scorePlayerWins: ["{player} wins", "{player} uzvarēja", "{player} kazandı"],
     scoreDraws: ["Draws", "Neizšķirti", "Berabere"],
 
     gameOver: ["GAME OVER", "SPĒLE BEIGUSIES", "OYUN BİTTİ"],
     turn: ["Turn: {player}", "Gājiens: {player}", "Sıra: {player}"],
-    newGameStarted: ["New game started", "Sākta jauna spēle", "Yeni oyun başladı"],
+    newGameStarted: [
+      "New game started",
+      "Sākta jauna spēle",
+      "Yeni oyun başladı",
+    ],
     move: [
       "{number}. {player} -> {cell}",
       "{number}. {player} -> {cell}",
@@ -93,7 +113,11 @@ export const translations = {
   },
 
   quantum: {
-    title: ["Quantum Tic-Tac-Toe", "Kvantiskais Tic-Tac-Toe", "Kuantum Tic-Tac-Toe"],
+    title: [
+      "Quantum Tic-Tac-Toe",
+      "Kvantiskais Tic-Tac-Toe",
+      "Kuantum Tic-Tac-Toe",
+    ],
     dataNote: [
       "Anonymous gameplay data generated in this game may be stored in a way that cannot be linked to individual players, and may be analyzed in aggregate across different contexts. The goal is to better understand the game experience and learning processes.",
       "Šajā spēlē iegūtie anonīmie spēles dati var tikt saglabāti tādā veidā, ka tos nevar saistīt ar atsevišķiem spēlētājiem, un tie var tikt analizēti apkopotā veidā dažādos kontekstos. Mērķis ir labāk izprast spēles pieredzi un mācīšanās procesus.",
@@ -118,7 +142,11 @@ export const translations = {
       "(BLOĶĒTS: nepieciešams mērījums)",
       "(KİLİTLİ: ölçüm gerekli)",
     ],
-    statusMeasuring: ["(MEASURING...)", "(TIEK VEIKTS MĒRĪJUMS...)", "(ÖLÇÜM YAPILIYOR...)"],
+    statusMeasuring: [
+      "(MEASURING...)",
+      "(TIEK VEIKTS MĒRĪJUMS...)",
+      "(ÖLÇÜM YAPILIYOR...)",
+    ],
 
     movesHeading: ["Moves", "Gājieni", "Hamleler"],
     logMove: [
@@ -146,7 +174,11 @@ export const translations = {
       "✅ Vairāk cilpu nav. Spēle atbloķēta.",
       "✅ Döngü kalmadı. Oyun açıldı.",
     ],
-    logScoring: ["🧮 Scoring...", "🧮 Tiek aprēķināts rezultāts...", "🧮 Puanlama yapılıyor..."],
+    logScoring: [
+      "🧮 Scoring...",
+      "🧮 Tiek aprēķināts rezultāts...",
+      "🧮 Puanlama yapılıyor...",
+    ],
     logEndCheckError: [
       "❌ End-check error: {error}",
       "❌ Kļūda, pārbaudot spēles beigas: {error}",
@@ -183,10 +215,22 @@ export const translations = {
       "UZVARĒTĀJI: {playerX} un {playerO}",
       "KAZANANLAR: {playerX} ve {playerO}",
     ],
-    resultWinner: ["WINNER: {player}", "Uzvarētājs: {player}", "Kazanan: {player}"],
+    resultWinner: [
+      "WINNER: {player}",
+      "Uzvarētājs: {player}",
+      "Kazanan: {player}",
+    ],
     resultDraw: ["DRAW", "NEIZŠĶIRTS", "BERABERE"],
-    scorePlayerX: ["{player}: {score}", "{player}: {score}", "{player}: {score}"],
-    scorePlayerO: ["{player}: {score}", "{player}: {score}", "{player}: {score}"],
+    scorePlayerX: [
+      "{player}: {score}",
+      "{player}: {score}",
+      "{player}: {score}",
+    ],
+    scorePlayerO: [
+      "{player}: {score}",
+      "{player}: {score}",
+      "{player}: {score}",
+    ],
 
     debugSetupEmptyCell: [
       "🧪 Debug setup: leaving one empty cell = {cell}.",
@@ -211,7 +255,11 @@ export const translations = {
   },
 
   tournament: {
-    title: ["Quantum Tic-Tac-Toe", "Kvantiskais Tic-Tac-Toe turnīrs", "Kuantum Tic-Tac-Toe Turnuvası"],
+    title: [
+      "Quantum Tic-Tac-Toe",
+      "Kvantiskais Tic-Tac-Toe turnīrs",
+      "Kuantum Tic-Tac-Toe Turnuvası",
+    ],
     startTournament: ["Play 4 games", "Spēlēt 4 spēles", "4 oyun oyna"],
     nextRound: ["Go to next game", "Nākamā spēle", "Sonraki oyun"],
     autoplay: [
@@ -221,8 +269,16 @@ export const translations = {
     ],
     measure: ["Measure", "Mērīt", "Ölç"],
 
-    playerXPrompt: ["Player 1 name (X):", "1. spēlētāja vārds (X):", "1. oyuncunun adı (X):"],
-    playerOPrompt: ["Player 2 name (O):", "2. spēlētāja vārds (O):", "2. oyuncunun adı (O):"],
+    playerXPrompt: [
+      "Player 1 name (X):",
+      "1. spēlētāja vārds (X):",
+      "1. oyuncunun adı (X):",
+    ],
+    playerOPrompt: [
+      "Player 2 name (O):",
+      "2. spēlētāja vārds (O):",
+      "2. oyuncunun adı (O):",
+    ],
     setupIntro: [
       "Type both names, then play 4 games. Who starts switches every game. A win is worth 3 points, a quantum draw 2 each and a normal draw 1 each.",
       "Ierakstiet abus vārdus un izspēlējiet 4 spēles. Katrā spēlē mainās, kurš sāk. Uzvara dod 3 punktus, kvantiskais neizšķirts – 2 punktus katram, parasts neizšķirts – 1 punktu katram.",
@@ -231,8 +287,16 @@ export const translations = {
     player1Placeholder: ["Player 1", "1. spēlētājs", "1. Oyuncu"],
     player2Placeholder: ["Player 2", "2. spēlētājs", "2. Oyuncu"],
 
-    seriesTitle: ["{count}-game series", "{count} spēļu sērija", "{count} oyunluk seri"],
-    gameNumber: ["Game: {current}/{total}", "Spēle: {current}/{total}", "Oyun: {current}/{total}"],
+    seriesTitle: [
+      "{count}-game series",
+      "{count} spēļu sērija",
+      "{count} oyunluk seri",
+    ],
+    gameNumber: [
+      "Game: {current}/{total}",
+      "Spēle: {current}/{total}",
+      "Oyun: {current}/{total}",
+    ],
     firstPlayer: [
       "First player this game: {player}",
       "Pirmais spēlētājs šajā spēlē: {player}",
