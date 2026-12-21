@@ -576,7 +576,10 @@ function updateTurnFeedback() {
     var result = hasX && hasO ? "both" : hasX ? "X" : hasO ? "O" : "draw";
     body.setAttribute("data-phase", "over");
     body.setAttribute("data-result", result);
-    body.setAttribute("data-turn", result === "X" || result === "O" ? result : "");
+    body.setAttribute(
+      "data-turn",
+      result === "X" || result === "O" ? result : "",
+    );
     return;
   }
 
@@ -742,7 +745,8 @@ function getWinningLines() {
 
 function clearWinningHighlights() {
   for (var nid in nodes) {
-    if (nodes[nid] && nodes[nid].circle) nodes[nid].circle.classList.remove("win");
+    if (nodes[nid] && nodes[nid].circle)
+      nodes[nid].circle.classList.remove("win");
   }
   if (!winOverlayGroup) return;
   while (winOverlayGroup.firstChild)
@@ -766,7 +770,8 @@ function showWinningHighlights(lines) {
   for (var wi = 0; wi < lines.length; wi++) {
     for (var wj = 0; wj < lines[wi].length; wj++) {
       var wid = lines[wi][wj];
-      if (nodes[wid] && nodes[wid].circle) nodes[wid].circle.classList.add("win");
+      if (nodes[wid] && nodes[wid].circle)
+        nodes[wid].circle.classList.add("win");
     }
   }
 
@@ -859,7 +864,12 @@ function hasWinningChance(sym) {
   }
   return false;
 }
-function endGameWithScore(resultKey, resultParams, canonicalResult, resultType) {
+function endGameWithScore(
+  resultKey,
+  resultParams,
+  canonicalResult,
+  resultType,
+) {
   showFinalScore(resultKey, resultParams, canonicalResult);
   if (config.onGameEnd) config.onGameEnd(resultType);
 }
@@ -1748,7 +1758,8 @@ function highlightLoopEdges(edgeIds) {
     if (obj && obj.pathEl) {
       obj.pathEl.classList.add("loop");
       if (obj.labelEl) obj.labelEl.classList.add("loop");
-      if (edgeGlowEl[loopEdgeIds[i]]) edgeGlowEl[loopEdgeIds[i]].classList.add("loop");
+      if (edgeGlowEl[loopEdgeIds[i]])
+        edgeGlowEl[loopEdgeIds[i]].classList.add("loop");
       if (nodes[obj.a]) nodes[obj.a].circle.classList.add("loopCell");
       if (nodes[obj.b]) nodes[obj.b].circle.classList.add("loopCell");
     }
@@ -1763,10 +1774,12 @@ function clearLoopHighlight() {
       obj.pathEl.classList.remove("loop");
       if (obj.labelEl) obj.labelEl.classList.remove("loop");
     }
-    if (edgeGlowEl[loopEdgeIds[i]]) edgeGlowEl[loopEdgeIds[i]].classList.remove("loop");
+    if (edgeGlowEl[loopEdgeIds[i]])
+      edgeGlowEl[loopEdgeIds[i]].classList.remove("loop");
   }
   for (var nid in nodes) {
-    if (nodes[nid] && nodes[nid].circle) nodes[nid].circle.classList.remove("loopCell");
+    if (nodes[nid] && nodes[nid].circle)
+      nodes[nid].circle.classList.remove("loopCell");
   }
   svg.classList.remove("loopWaiting");
   loopEdgeIds = [];
