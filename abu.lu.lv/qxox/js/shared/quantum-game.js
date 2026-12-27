@@ -88,9 +88,9 @@ var finalScoreHtml = "";
    - Never block gameplay
    - If offline / blocked (firewall/CORS), ignore silently
 ======================= */
-var QXOX_VERSION = "2025Feb10-EN"; // update when you publish a new version
+var QXOX_VERSION = "2026DEC27-EN"; // update when you publish a new version
 // If your PHP file is in the same folder on the server, this can stay relative:
-var SAVE_FINISHED_URL = "qxox_save_finished.php";
+var SAVE_FINISHED_URL = "";
 
 var savedThisGame = false;
 hasMeaningfulMoves = false;
@@ -222,8 +222,7 @@ function sendFinishedGameBestEffort(payload) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-QXOX-KEY":
-          "sdkfks34FSDFSDojk390jfmklsd@#Elkfs@#$@#RWEFFsdljiojfiosd",
+        "X-QXOX-KEY": "",
       },
       body: body,
     };
@@ -271,7 +270,7 @@ var MINI_ORDER = ["A1", "B1", "C1", "A2", "B2", "C2", "A3", "B3", "C3"];
    - We only send a small delta event (+1) when a started game is abandoned
    - Never blocks gameplay
 ======================= */
-var SAVE_UNFINISHED_URL = "qxox_save_unfinished.php";
+var SAVE_UNFINISHED_URL = "";
 
 var hasMeaningfulMoves = false; // becomes true after first real move
 var unfinishedCountedThisGame = false; // prevent double-counting for the same game
@@ -322,8 +321,7 @@ function sendUnfinishedBestEffort(reason) {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
-        "X-QXOX-KEY":
-          "sdkfks34FSDFSDojk390jfmklsd@#Elkfs@#$@#RWEFFsdljiojfiosd",
+        "X-QXOX-KEY": "",
       },
       body: body,
     };
